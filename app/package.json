@@ -1,0 +1,19 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/commissioner": "^6.0.1",
+    "@fontsource-variable/familjen-grotesk": "^6.0.1",
+    "@fontsource-variable/geologica": "^6.0.1",
+    "@fontsource-variable/literata": "^6.0.2",
+    "@fontsource-variable/onest": "^6.0.1"
+  }
+}

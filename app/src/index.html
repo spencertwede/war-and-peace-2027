@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>War and Peace, 2027: demo</title>
+<meta name="claude:search" content="A clickable demo of a private reading app for War and Peace, one chapter a day through 2027. You read the day’s chapter, answer one question, and talk in separate Family and Friends groups. Tap any character’s name for who they are in every translation, follow a thread, read a Sunday lecture, seal a letter to yourself, and see the year as a museum floor plan. Styled like a modern museum with colored walls and period paintings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+@font-face{font-family:"Commissioner Flared";font-weight:600;font-display:swap;src:url(data:font/woff2;base64,/*FLARED*/) format("woff2")}
+/*LOCALFONTS*/
+/*CSS*/
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:50;background:var(--floor)}
+</style>
+</head>
+<body>
+<div class="demo" id="demo"><span>Demo, made-up people</span><button id="demobtn" aria-haspopup="dialog">Showing: <span id="demonow"></span></button></div>
+<nav class="tabs" id="tabs" aria-label="Main"><ul><li><a href="#today">Today</a></li><li><a href="#talk">Talk</a></li><li><a href="#explore">Explore</a></li><li><a href="#plan">Plan</a></li></ul></nav>
+<main id="app"></main>
+<noscript><p style="padding:2rem">This demo needs JavaScript.</p></noscript>
+<script type="application/json" id="plan">/*PLAN*/</script>
+<script type="application/json" id="text">/*TEXT*/</script>
+<script type="application/json" id="img">/*IMG*/</script>
+<script type="application/json" id="dim">/*DIM*/</script>
+<script type="application/json" id="audio">/*AUDIO*/</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
