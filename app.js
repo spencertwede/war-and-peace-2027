@@ -21,7 +21,7 @@ const words=d=>PLAN[d-1][2];
 /* ---------- state ---------- */
 const KEY=LIVE?'wp27':'war-and-peace-2027-demo';
 const MINE={};
-const fresh=()=>LIVE?{day:1,pre:0,read:[],recap:[],done:{},mine:[],rx:{},posts:{},rxon:{},me:'',owner:'',ed:'app',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'',share:[],unit:'day',extra:5,remind:true,late:[],stash:[],ready:{},who:{},groups:{}}:({preset:'day9',day:9,read:[],recap:[],done:{},mine:[],rx:{},ed:'briggs',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'family',share:['family','friends'],unit:'day',extra:5,remind:true,late:[],stash:[]});
+const fresh=()=>LIVE?{day:1,pre:0,read:[],recap:[],done:{},mine:[],rx:{},posts:{},rxon:{},me:'',owner:'',ed:'app',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'',share:[],unit:'day',extra:5,remind:true,late:[],stash:[],ready:{},who:{},groups:{},aud:null,rate:1,hear:false}:({preset:'day9',day:9,read:[],recap:[],done:{},mine:[],rx:{},ed:'briggs',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'family',share:['family','friends'],unit:'day',extra:5,remind:true,late:[],stash:[]});
 let S=fresh();
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{keepLocal();if(LIVE)changed()};
@@ -130,8 +130,8 @@ function readBlock(d){
   const L=loc(d),own=S.ed!=='app',m=mins(d),done=isRead(d),t=LIVE||TEXT[d];
   const where=own?`<div class="where"><b>${L.ch}</b>${L.place}. ${ED[S.ed].s}${L.how?`<br>${T(L.how,1)}`:''}</div>`:`<div class="where"><b>${L.ch}</b>${L.place}</div>`;
   const openw=own&&d<=S.day+7?`<p class="note">In this app’s translation it starts: ${esc(PLAN[d-1][3])}…</p>`:'';
-  if(done)return `<div class="stack-s">${where}<div class="btns"><span class="note">${S.recap.includes(d)&&!S.read.includes(d)?'You read the recap.':'You’ve read this.'}</span>${t?`<a class="link" href="#read-${d}">Open the text</a>`:''}<button class="link" data-a="unread" data-d="${d}">Mark as not read</button></div></div>`;
-  const hear=listen(d);
+  if(done)return `<div class="stack-s">${where}<div class="btns"><span class="note">${S.recap.includes(d)&&!S.read.includes(d)?'You read the recap.':'You’ve read this.'}</span>${t?`<a class="link" href="#read-${d}">Open the text</a>`:''}<button class="link" data-a="unread" data-d="${d}">Mark as not read</button></div>${LIVE?playRow(d):''}</div>`;
+  const hear=LIVE?playRow(d):listen(d);
   const read=t?`<a class="btn${own?'':' go'}" href="#read-${d}">Read it here, ${m} min</a>`:'',mark=`<button class="btn${own?' go':''}" data-a="read" data-d="${d}">I’ve read it</button>`;
   return `<div class="stack">${where}<div class="btns">${own?mark+read:read+mark}</div>${openw}${hear}${t?'':'<p class="note">The text for this day will be here in the finished app.</p>'}</div>`;
 }
@@ -271,7 +271,7 @@ function youView(){
   `<div class="stack col"><h2>Your reading pace</h2><p>All the times in the app use this. The average reader does about 240 words a minute.</p><div class="step"><button data-a="wpm" data-n="-10" aria-label="Slower">−</button><b style="min-width:9.5rem;text-align:center">${S.wpm} words a minute</b><button data-a="wpm" data-n="10" aria-label="Faster">+</button></div><button class="btn" data-a="timeme">Time me</button></div>`,
   `<div class="stack col"><h2>Your year</h2><div class="rows"><a class="row" href="#thread" style="grid-template-columns:1fr"><span><b>${S.thread?`Thread: ${T(THREAD[S.thread].t,1)}`:'Choose a thread'}</b><span class="note">${S.thread?`Next check-in ${CHECK.find((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime())||'done'}`:'One person or idea to watch for all year'}</span></span></a><a class="row" href="#letter" style="grid-template-columns:1fr"><span><b>${S.letter?'Your sealed letter':'Write your sealed letter'}</b><span class="note">${S.letter?'Opens December 31':'It’s not too late'}</span></span></a></div></div>`,
   `<div class="stack col"><h2>Your groups</h2>${Object.values(GROUP).map(G=>`<div class="stack-s"><h3>${G.n}</h3><div class="kv">${G.m.map(w=>`<div><span class="mem">${av(w)}<span>${WHO[w].n}<br><span class="note">${THREAD[G.th[w]]?`Following ${T(THREAD[G.th[w]].t,1)}`:'No thread yet'}</span></span></span><span class="note">${(ED[WHO[w].ed]||ED.app).s}</span></div>`).join('')}</div></div>`).join('')}<p class="note">${LIVE?(GK().length>1?'Your groups can’t see each other’s conversations.':'Only this group sees what you post here.'):'Family can’t see Friends, and Friends can’t see Family.'}</p></div>`,
-  `<div class="stack col"><h2>Reminders</h2><div class="kv"><div><span>One email a day, only if I haven’t read</span><button class="chip" data-a="remind" aria-pressed="${S.remind}">${S.remind?'On':'Off'}</button></div></div></div>`,LIVE?`<div class="stack-s col"><h2>On your Home Screen</h2><p>It opens like an app from there.</p><button class="btn" data-a="home">Show me how</button></div>`:'',LIVE?`<div class="stack-s col"><h2>Who can see what</h2><p>What you post goes to the groups you pick, and nobody else in the club.</p><p>Everything is kept in a private Google Sheet that belongs to ${esc(S.owner||'the person who invited you')}. Your letter, private notes and thread are scrambled before they leave this device, so nobody reads them there by accident.</p><p>Your link is your key. Anyone who has it can read and write as you, so don’t pass it on.</p></div>`:'');
+  `<div class="stack col"><h2>Reminders</h2><div class="kv"><div><span>One email a day, only if I haven’t read</span><button class="chip" data-a="remind" aria-pressed="${S.remind}">${S.remind?'On':'Off'}</button></div></div></div>`,LIVE?`<div class="stack col"><h2>Recordings</h2><div class="kv"><div><span>Have the next chapter ready when I open the app<br><span class="note">Uses about 7 MB a day</span></span><button class="chip" data-a="hear" aria-pressed="${!!S.hear}">${S.hear?'On':'Off'}</button></div></div></div>`:'',LIVE?`<div class="stack-s col"><h2>On your Home Screen</h2><p>It opens like an app from there.</p><button class="btn" data-a="home">Show me how</button></div>`:'',LIVE?`<div class="stack-s col"><h2>Who can see what</h2><p>What you post goes to the groups you pick, and nobody else in the club.</p><p>Everything is kept in a private Google Sheet that belongs to ${esc(S.owner||'the person who invited you')}. Your letter, private notes and thread are scrambled before they leave this device, so nobody reads them there by accident.</p><p>Your link is your key. Anyone who has it can read and write as you, so don’t pass it on.</p></div>`:'');
 }
 function threadView(){
   const cur=S.thread&&THREAD[S.thread];
@@ -338,7 +338,7 @@ function readerView(d){
   RD=d;const t=TEXT[d];if(!t&&LIVE){fetch(`text/${d}.html`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{TEXT[d]=x;if(location.hash==='#read-'+d)render()}).catch(()=>{const p=$('#opening');if(p)p.innerHTML=`The chapter didn’t load. <button class="link" data-a="again">Try again</button>`});return `<section class="paper"><div class="wrap"><p class="lead" id="opening" style="padding-block:4rem">Opening Day ${d}…</p></div></section>`}if(!t)return dayView(d);
   let i=0;const h=t.replace(/<fn n="([^"]*)">/g,(m,n)=>`<button class="fn" data-a="fn" data-n="${n}" aria-label="Translation">${++i}</button>`);
   const [pi,c]=PLAN[d-1],v=PARTS[pi];
-  return `<div class="v${v[0]}"><div class="rbar"><div class="wrap"><button class="link" data-a="back">Close</button><span class="mid">Day ${d}<span id="left">, ${mins(d)} min</span></span><button data-a="size" aria-label="Text size">Aa</button></div><div class="prog" id="prog"></div></div>
+  return `<div class="v${v[0]}"><div class="rbar"><div class="wrap"><button class="link" data-a="back">Close</button><span class="mid">Day ${d}<span id="left">, ${mins(d)} min</span></span><span class="rb">${LIVE&&files(d).length?`<button data-a="pp" data-d="${d}" aria-label="Listen while you read" class="ppr">${PLAY}</button>`:''}<button data-a="size" aria-label="Text size">Aa</button></span></div><div class="prog" id="prog"></div></div>
   <div class="bookpage"><article class="book" id="book" lang="en" style="--fs:${S.fs}px"><p class="vh">${VT[v[0]]}, Part ${NUM[v[1]]}, Chapter ${c}</p>${h}</article>
   <div class="endcap stack">${isRead(d)?`<a class="btn" href="#day-${d}">Back to Day ${d}</a>`:`<button class="btn go" data-a="readdone" data-d="${d}">I’ve read it</button>`}<p class="note">Text: Louise and Aylmer Maude, in the Standard Ebooks edition.</p></div></div></div>`;
 }
@@ -394,7 +394,7 @@ function render(keep){
   $$('#tabs a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(!LIVE)$('#demonow').textContent=S.day===365?'December 31':`${long(S.day)}${S.preset==='behind'?', behind':''}`;
   if(rd){linkBook($('#book'),+m[2]);onScroll()}
-  if(keep||was===h)scrollTo(0,y);else scrollTo(0,0);was=h;
+  if(keep||was===h)scrollTo(0,y);else scrollTo(0,0);was=h;if(LIVE)paint();
 }
 addEventListener('hashchange',()=>{if(Date.now()-ttAt>700)noToast();render()});addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});
 
@@ -454,6 +454,100 @@ document.addEventListener('keydown',e=>{const v=$('.veil');if(!v)return;if(e.key
 let picked='';const clearPick=()=>{const p=$('.pick');p&&p.remove();const s=getSelection();s&&s.removeAllRanges()};
 document.addEventListener('selectionchange',()=>{const s=getSelection(),b=$('#book');if(!b)return;const x=s.toString().replace(/\s+/g,' ').trim();if(!x||x.length<4||!b.contains(s.anchorNode)){const p=$('.pick');if(p&&!p.contains(document.activeElement))p.remove();return}
   picked=x.length>280?x.slice(0,277).replace(/\s\S*$/,'')+'…':x;if(!$('.pick')){noToast();const p=document.createElement('div');p.className='pick';p.innerHTML=`<button data-a="quote">Quote in my answer</button><button data-a="keep">Add to my thread</button>`;document.body.append(p);p.addEventListener('pointerdown',e=>e.preventDefault())}});
+/* ---------- the recording, played in the page ----------
+   The next two unread chapters are fetched ahead and kept on the device, so play starts at once.
+   Copies next door on this site are tried first, then the Internet Archive. */
+const au=document.createElement('audio');au.preload='auto';au.setAttribute('playsinline','');document.body.append(au);
+const mbar=document.createElement('div');mbar.id='mini';mbar.hidden=true;document.body.append(mbar);
+let AU={d:0,i:0,busy:false,err:false,tried:0},READY={},prepping=false,shown='';
+const HOSTED='../war-and-peace-2027-audio/',RATES=[1,1.15,1.3,1.5,.85];
+const files=d=>{const e=AUD.d[d-1];return e?[[e[0],e[1],e[2]]].concat(e[3]?[[e[0],e[3],e[4]]]:[]):[]};
+const lengthOf=d=>files(d).reduce((t,f)=>t+f[2],0),before=(d,i)=>files(d).slice(0,i).reduce((t,f)=>t+f[2],0);
+const near=(d,i)=>new URL(`${HOSTED}v${files(d)[i][0]+1}/${String(files(d)[i][1]).padStart(3,'0')}.mp3`,location.href.split('#')[0]).href;
+const far=(d,i)=>mp3(files(d)[i][0],files(d)[i][1]).replace('//www.','//');
+const kid=(d,i)=>d+'-'+i,clockOf=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const spot=()=>AU.d?before(AU.d,AU.i)+(au.currentTime||0):0;
+const sources=(d,i)=>READY[kid(d,i)]?[READY[kid(d,i)]]:AU.near===false?[far(d,i),near(d,i)]:[near(d,i),far(d,i)];
+function aim(d,i,t,n=0){AU.d=d;AU.i=i;AU.n=n;AU.err=false;if(!n||!AU.s)AU.s=sources(d,i);au.src=AU.s[Math.min(n,AU.s.length-1)];au.playbackRate=au.defaultPlaybackRate=S.rate||1;
+  if(t>0){const f=()=>{try{au.currentTime=t}catch(e){}};au.readyState>0?f():au.addEventListener('loadedmetadata',f,{once:true})}}
+function toSpot(d,t){const f=files(d);let i=0;while(i<f.length-1&&t>=f[i][2]){t-=f[i][2];i++}return[i,t]}
+function playDay(d){
+  if(AU.d===d&&au.src&&!AU.err){if(au.paused)au.play().catch(()=>{});else au.pause();return}
+  remember();const from=S.aud&&S.aud.d===d&&S.aud.t<lengthOf(d)-8?S.aud.t:0,[i,t]=toSpot(d,from);
+  if(AU.warm===d&&i===0&&au.getAttribute('src')&&!au.error&&!READY[kid(d,0)]){AU.d=d;AU.i=0;AU.n=0;AU.err=false;AU.s=sources(d,0)}else aim(d,i,t);AU.warm=0;AU.busy=true;au.play().catch(()=>{});tellPhone();paint();
+  if(!S.hear){S.hear=true;save()}setTimeout(prep,4000);
+}
+function seek(t){const d=AU.d;if(!d)return;t=Math.min(lengthOf(d)-1,Math.max(0,t));const [i,x]=toSpot(d,t),on=!au.paused;if(i===AU.i)au.currentTime=x;else{aim(d,i,x);if(on)au.play().catch(()=>{})}paint()}
+function remember(quiet){if(!AU.d)return;const t=Math.round(spot());if(t<3)return;S.aud={d:AU.d,t:t>lengthOf(AU.d)-8?0:t};quiet?keepLocal():save()}
+au.addEventListener('playing',()=>{AU.busy=false;AU.err=false;paint()});
+au.addEventListener('waiting',()=>{AU.busy=true;paint()});
+au.addEventListener('canplay',()=>{if(AU.busy&&au.paused===false)AU.busy=false;paint()});
+au.addEventListener('pause',()=>{if(!au.ended)remember();paint()});
+au.addEventListener('ratechange',()=>paint());
+let kept=0;au.addEventListener('timeupdate',()=>{paint();if(Date.now()-kept>10000){kept=Date.now();remember(true)}});
+au.addEventListener('error',()=>{if(!au.getAttribute('src'))return;if(!AU.d){AU.warm=0;au.removeAttribute('src');return}const s=AU.s||[];
+  if(READY[kid(AU.d,AU.i)]){delete READY[kid(AU.d,AU.i)];aim(AU.d,AU.i,au.currentTime||0);au.play().catch(()=>{});return}
+  if(AU.n<s.length-1){if(AU.n===0&&s[0]===near(AU.d,AU.i))AU.near=false;const t=S.aud&&S.aud.d===AU.d?toSpot(AU.d,S.aud.t)[1]:0;aim(AU.d,AU.i,t,AU.n+1);au.play().catch(()=>{});return}
+  AU.busy=false;AU.err=true;paint()});
+au.addEventListener('ended',()=>{const d=AU.d,f=files(d);if(AU.i<f.length-1){aim(d,AU.i+1,0);au.play().catch(()=>{});return}
+  S.aud={d,t:0};AU={d:0,i:0,near:AU.near};au.removeAttribute('src');save();paint();
+  if(!isRead(d))offer(`That was Day ${d}`,'I’ve read it',()=>{S.read.push(d);save();go(d===S.day?'today':'day-'+d);render()})});
+function offer(m,t,f){noToast();ttAt=Date.now();const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.innerHTML=`<span>${m}</span>`;const b=document.createElement('button');b.textContent=t;b.onclick=()=>{e.remove();f()};e.append(b);document.body.append(e)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AU.d)remember(au.paused?false:true)});
+
+/* the lock screen */
+function tellPhone(){
+  const m=navigator.mediaSession;if(!m||!window.MediaMetadata)return;const d=AU.d,a=DAY[d];
+  m.metadata=new MediaMetadata({title:`Day ${d}${a?`: ${T(a.t,1).replace(/&\w+;/g,'')}`:''}`,artist:'War and Peace, read by Mark Nelson',album:'War and Peace, 2027',artwork:[{src:new URL('icon-512.png',location.href.split('#')[0]).href,sizes:'512x512',type:'image/png'}]});
+  const h={play:()=>au.play(),pause:()=>au.pause(),seekbackward:()=>seek(spot()-15),seekforward:()=>seek(spot()+30),seekto:e=>e.seekTime!=null&&seek(before(AU.d,AU.i)+e.seekTime)};
+  for(const k in h)try{m.setActionHandler(k,h[k])}catch(e){}
+}
+
+/* fetched ahead */
+const ahead=()=>{const a=due();for(let d=S.day+(S.pre?0:1);a.length<2&&d<=N;d++)if(!isRead(d)&&!a.includes(d))a.push(d);return a.slice(0,2)};
+async function grab(d,i){
+  for(const u of AU.near===false?[far(d,i),near(d,i)]:[near(d,i),far(d,i)])try{const r=await fetch(u);if(r.ok&&!/text|html/.test(r.headers.get('content-type')||'')){const b=await r.blob();if(b.size>50000)return b}else if(u===near(d,i))AU.near=false}catch(e){}
+  return null}
+async function probe(){if(AU.near!==undefined)return;const d=ahead()[0];if(!d)return;try{const r=await fetch(near(d,0),{method:'HEAD'});AU.near=r.ok&&!/html/.test(r.headers.get('content-type')||'')}catch(e){}}
+async function prep(){
+  if(!document.hidden)await probe();
+  if(!S.hear||prepping||document.hidden||!S.me||(navigator.connection&&navigator.connection.saveData))return;prepping=true;
+  try{
+    const want=ahead(),keys=want.flatMap(d=>files(d).map((f,i)=>kid(d,i))),c=window.caches?await caches.open('wp27-audio'):null,name=k=>new URL('__audio/'+k,location.href.split('#')[0]).href;
+    if(c)for(const r of await c.keys())if(!keys.some(k=>name(k)===r.url)&&!r.url.endsWith('/'+kid(AU.d,AU.i)))await c.delete(r);
+    for(const d of want)for(let i=0;i<files(d).length;i++){const k=kid(d,i);if(READY[k])continue;
+      let b=null;const hit=c&&await c.match(name(k));if(hit)b=await hit.blob();
+      if(!b){b=await grab(d,i);if(b&&c)try{await c.put(name(k),new Response(b,{headers:{'Content-Type':'audio/mpeg'}}))}catch(e){}}
+      if(b){READY[k]=URL.createObjectURL(b.type==='audio/mpeg'?b:new Blob([b],{type:'audio/mpeg'}));paint()}
+      else if(!AU.d&&d===want[0]&&i===0&&!au.getAttribute('src')){AU.near=false;aim(d,0,S.aud&&S.aud.d===d?toSpot(d,S.aud.t)[1]:0);au.load();AU.d=0;AU.warm=d}
+    }
+    for(const k in READY)if(!keys.includes(k)&&k!==kid(AU.d,AU.i)){URL.revokeObjectURL(READY[k]);delete READY[k]}
+  }catch(e){}
+  prepping=false;paint();
+}
+
+/* what it looks like */
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z"/></svg>';
+function playRow(d){if(!files(d).length)return '';
+  return `<div class="hear" data-au="${d}"><button class="pp" data-a="pp" data-d="${d}"></button><div class="hx"><b class="ht"></b><span class="note hs"></span></div><div class="hc" hidden><input type="range" min="0" max="${lengthOf(d)}" step="1" value="0" aria-label="Place in the recording" data-seek="${d}"><div class="hb"><button data-a="hop" data-n="-15">Back 15</button><span class="htime"></span><button data-a="hop" data-n="30">Skip 30</button><button data-a="rate" class="hrate" aria-label="Speed"></button></div></div></div>`}
+let sliding=false;
+function paint(){
+  const on=!!AU.d&&!au.paused,t=spot(),len=AU.d?lengthOf(AU.d):0;
+  $$('.hear').forEach(r=>{const d=+r.dataset.au,me=AU.d===d,L=lengthOf(d),saved=S.aud&&S.aud.d===d?S.aud.t:0,b=$('.pp',r),p=me&&on,set=(q,x)=>{const e=$(q,r);if(e.textContent!==x)e.textContent=x};
+    const st=p?'1':'0';if(b.dataset.s!==st){b.dataset.s=st;b.innerHTML=p?PAUSE:PLAY;b.setAttribute('aria-label',`${p?'Pause':'Play'} Day ${d}`)}
+    b.classList.toggle('busy',me&&AU.busy&&on);
+    set('.ht',me&&AU.err?'The recording didn’t load':me||!saved?`Listen to Day ${d}`:`Keep listening to Day ${d}`);
+    set('.hs',me&&AU.err?'Check your connection, then press play again.':me&&AU.busy&&on?'Starting…':me?`${clockOf(L-t)} left`:saved?`${Math.max(1,Math.round((L-saved)/60))} min left`:`${Math.round(L/60)} min, read by Mark Nelson${READY[kid(d,0)]?'. Ready to play.':''}`);
+    $('.hc',r).hidden=!me;if(me){const s=$('input',r);if(!sliding)s.value=t;s.setAttribute('aria-valuetext',`${clockOf(t)} of ${clockOf(L)}`);s.style.setProperty('--p',(t/L*100).toFixed(2)+'%');set('.htime',`${clockOf(t)} of ${clockOf(L)}`);set('.hrate',`${S.rate||1}×`)}});
+  const rp=$('.ppr');if(rp){const p=on&&AU.d===+rp.dataset.d?'1':'0';if(rp.dataset.s!==p){rp.dataset.s=p;rp.innerHTML=p==='1'?PAUSE:PLAY;rp.setAttribute('aria-label',p==='1'?'Pause':'Listen while you read')}}
+  const here=$(`.hear[data-au="${AU.d}"]`),h=!AU.d||!!here;if(mbar.hidden!==h)mbar.hidden=h;document.body.classList.toggle('hasmini',!h);
+  if(!h){const k=AU.d+(on?'p':'s');if(shown!==k){shown=k;mbar.innerHTML=`<div class="mp"></div><button class="pp" data-a="pp" data-d="${AU.d}" aria-label="${on?'Pause':'Play'}">${on?PAUSE:PLAY}</button><button class="ml" data-a="goday" data-d="${AU.d}"><b>Day ${AU.d}</b><span class="note"></span></button><button data-a="hop" data-n="-15">Back 15</button><button class="mx" data-a="hush" aria-label="Close the player">Close</button>`}
+    $('.note',mbar).textContent=AU.err?'Didn’t load':AU.busy&&on?'Starting…':`${clockOf(len-t)} left`;$('.mp',mbar).style.transform=`scaleX(${len?t/len:0})`;$('.pp',mbar).classList.toggle('busy',AU.busy&&on);const tb=$('#tabs');mbar.style.setProperty('--tb',(tb.hidden||getComputedStyle(tb).position!=='fixed'?0:tb.offsetHeight)+'px')}
+}
+Object.assign(A,{pp:e=>playDay(+e.dataset.d),hop:e=>seek(spot()+ +e.dataset.n),rate:()=>{S.rate=RATES[(RATES.indexOf(S.rate||1)+1)%RATES.length];au.playbackRate=au.defaultPlaybackRate=S.rate;save();paint()},
+  hush:()=>{au.pause();remember();AU={d:0,i:0,near:AU.near};au.removeAttribute('src');au.load();paint()},hear:()=>{S.hear=!S.hear;save();render(1);if(S.hear)prep();else if(window.caches)caches.delete('wp27-audio')}});
+document.addEventListener('input',e=>{if(e.target.dataset.seek){sliding=true;const L=lengthOf(AU.d),v=+e.target.value;e.target.style.setProperty('--p',(v/L*100)+'%');const q=e.target.closest('.hear').querySelector('.htime');q.textContent=`${clockOf(v)} of ${clockOf(L)}`}});
+document.addEventListener('change',e=>{if(e.target.dataset.seek){sliding=false;seek(+e.target.value)}});
 /* ---------- the live club: everything goes through one private Google Sheet ---------- */
 var homeHelp=false,KEYS=null,Q=[],B={m:{}},LAST=0,busy=false,fails=0,inflight=0,KEYP=null,needFull=true,gone='';
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
@@ -461,7 +555,7 @@ const today=()=>{if(window.__day)return window.__day;const n=new Date();return M
 const setDay=()=>{const d=today(),o=S.day;S.pre=d<1?1-d:0;S.day=Math.min(365,Math.max(1,d));return o!==S.day};
 const API=()=>(WP.base||'https://script.google.com/macros/s/')+KEYS.api+'/exec';
 const byNum=a=>[...new Set(a)].sort((x,y)=>x-y);
-const SETK=['ed','chap','wpm','fs','thread','remind','extra','unit','share','opened','ready'];
+const SETK=['ed','chap','wpm','fs','thread','remind','extra','unit','share','opened','ready','aud','rate','hear'];
 const progOf=()=>JSON.stringify({read:byNum(S.read),recap:byNum(S.recap),done:S.done}),setOf=()=>JSON.stringify(Object.fromEntries(SETK.map(k=>[k,S[k]])));
 
 /* private things are scrambled here, with a key made from the personal link */
@@ -555,9 +649,9 @@ async function boot(){
   if(!KEYS){linkView();return}
   const q=load('wp27-q');if(q){Q=q.Q||[];B=q.B||{m:{}};LAST=q.LAST||0}
   setDay();people();if(S.me)render();else waiting();
-  await sync();
+  setTimeout(prep,S.me?900:2500);await sync();prep();
   setInterval(()=>{if(document.hidden)return;tick++;if(setDay())gently();if(tick%4===0||/^#?(today|talk|day-\d+|)$/.test(location.hash))sync()},15000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(setDay())gently();needFull=true;sync()}});addEventListener('online',()=>sync());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(setDay())gently();needFull=true;sync();prep()}});addEventListener('online',()=>sync());
 }
 
 
