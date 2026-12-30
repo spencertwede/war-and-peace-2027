@@ -5,6 +5,8 @@
  * and use the "Book club" menu that appears. SETUP.md in the repository has every step.
  *
  * The Sheet is the only place anything is stored. The web page only ever sees what this file sends it.
+ *
+ * @OnlyCurrentDoc  This asks Google for this one Sheet, not all of yours.
  */
 var SITE = 'https://spencertwede.github.io/war-and-peace-2027/';            // the page's address. You can change it later on the Settings tab.
 var T = { people: 'People', posts: 'Posts', rx: 'Reactions', priv: 'Private', set: 'Settings' };
@@ -31,13 +33,12 @@ function onOpen() {
     .addToUi();
 }
 function say(m) { try { SpreadsheetApp.getUi().alert('Book club', m, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) { Logger.log(m); } return m; }
-function book() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')); }
+function book() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function tab(n) { return book().getSheetByName(n); }
 function rows(n) { var s = tab(n), r = s.getLastRow(); return r < 2 ? [] : s.getRange(2, 1, r - 1, HEAD[n].length).getValues(); }
 
 function setup() {
   var b = book(), n;
-  PropertiesService.getScriptProperties().setProperty('SHEET', b.getId());
   for (n in HEAD) {
     var s = b.getSheetByName(n) || b.insertSheet(n);
     if (s.getLastRow() < 1) {
