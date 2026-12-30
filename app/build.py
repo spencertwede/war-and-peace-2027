@@ -3,8 +3,9 @@ S='/home/claude/app/src/'; I='/home/claude/img/out/'
 test='--test' in sys.argv
 rd=lambda f:open(S+f,encoding='utf8').read()
 used=set()
-js='\n'.join(rd(f) for f in ['icons.js','people.js','days.js','pages.js','extras.js','pics.js','january.js','february.js','march.js','app.js'])
-P=rd('pics.js')+''.join(rd(m).split('Object.assign(WALL',1)[1] for m in ('january.js','february.js','march.js')); used=set(re.findall(r"'(\w+)'",P[P.index('/* Walls'):]))|set(re.findall(r"pic:'(\w+)'",js))|{'wanderer'}
+MONTHS=[m+'.js' for m in ('january','february','march','april','may','june','july','august','september','october','november','december') if os.path.exists(S+m+'.js')]
+js='\n'.join(rd(f) for f in ['icons.js','people.js','days.js','pages.js','extras.js','pics.js']+MONTHS+['app.js'])
+P=rd('pics.js')+''.join(rd(m).split('Object.assign(WALL',1)[1] for m in MONTHS); used=set(re.findall(r"'(\w+)'",P[P.index('/* Walls'):]))|set(re.findall(r"pic:'(\w+)'",js))|{'wanderer'}
 imgs={}
 for f in sorted(os.listdir(I)):
     if f.endswith('.webp'):

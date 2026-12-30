@@ -1,12 +1,7 @@
 # Tolstoy's own letters and diaries, from the Tolstoy Museum's archive. tol.py find <text in file name>  |  tol.py read <file name>  |  tol.py list <dir under texts>
 import sys,json,re,html,os,urllib.request
-sys.path.insert(0,'/home/claude'); from gh import api
-R='/repos/tolstoydigital/TEI/git/trees/'; C='/home/claude/ext/tol'; os.makedirs(C,exist_ok=True)
-def names(d):
-    p=f'{C}/{d}.json'
-    if os.path.exists(p): return json.load(open(p))
-    sha=[x for x in api(R+'master')[1]['tree'] if x['path']=='texts'][0]['sha']; sha=[x for x in api(R+sha)[1]['tree'] if x['path']==d][0]['sha']
-    n=[x['path'] for x in api(R+sha)[1]['tree']]; json.dump(n,open(p,'w')); return n
+C='/home/claude/ext/tol'; os.makedirs(C,exist_ok=True)
+def names(d): return json.load(open(f'{C}/{d}.json'))  # made from: git ls-tree -r --name-only HEAD texts/<d> in a blobless clone of tolstoydigital/TEI
 def read(d,f):
     p=f'{C}/{f}'
     if not os.path.exists(p): open(p,'wb').write(urllib.request.urlopen(f'https://raw.githubusercontent.com/tolstoydigital/TEI/master/texts/{d}/{f}').read())
