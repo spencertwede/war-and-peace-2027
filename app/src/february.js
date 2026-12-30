@@ -205,9 +205,9 @@ addT('napoleon',{38:'“What an extraordinary genius!” says {P:andrey}, who is
 
 /* the war map: places appear on the day you reach them */
 const MAP1805=(()=>{const X=l=>((l-12.75)*81.500).toFixed(1),Y=b=>((49.780-b)*124+10).toFixed(1),line=a=>a.map((p,i)=>(i?'L':'M')+X(p[1])+' '+Y(p[0])).join(''),
-  town=(d,n,b,l,a='start',dx=8,dy=4.500)=>`<g data-d="${d}"><circle cx="${X(l)}" cy="${Y(b)}" r="4.200" fill="var(--wall)"/><text x="${+X(l)+(a==='end'?-dx:a==='middle'?0:dx)}" y="${+Y(b)+dy}" text-anchor="${a}" fill="currentColor" style="font-size:12.500px;font-weight:600">${n}</text></g>`,
+  town=(d,n,b,l,a='start',dx=8,dy=4.500)=>`<g data-d="${d}"><circle cx="${X(l)}" cy="${Y(b)}" r="4.200" fill="var(--wall)"/><text x="${+X(l)+(a==='end'?-dx:dx)}" y="${+Y(b)+dy}" text-anchor="${a}" fill="currentColor" style="font-size:12.500px;font-weight:600">${n}</text></g>`,
   leg=(d,a)=>`<g data-d="${d}"><path d="${line(a)}" fill="none" stroke="var(--a3,var(--accent))" stroke-width="2.600" stroke-dasharray="1 5.500" stroke-linecap="round"/></g>`;
-  return `<figure class="map5"><svg viewBox="0 0 400 252" role="img" aria-label="Map of the retreat along the Danube, from Braunau in the west to the towns north of Vienna"><path d="${line([[48.574,13.460],[48.450,13.750],[48.310,14.290],[48.230,14.540],[48.210,14.850],[48.170,15.080],[48.230,15.340],[48.390,15.480],[48.400,15.640],[48.340,15.900],[48.330,16.200],[48.220,16.420],[48.110,16.800],[48.140,17.110],[47.950,17.400]])}" fill="none" stroke="var(--water,#7fb0c4)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${line([[47.950,12.950],[48.260,13.030],[48.400,13.330],[48.574,13.460]])}M${line([[47.900,14.450],[48.230,14.520]]).slice(1)}" fill="none" stroke="var(--water,#7fb0c4)" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/><text x="${X(16.720)}" y="${+Y(48.110)+16}" fill="currentColor" style="font-size:11px;font-style:italic;opacity:.75">Danube</text>${leg(34,[[48.258,13.035],[48.160,13.870],[48.280,14.300],[48.213,14.475]])}${leg(37,[[48.213,14.475],[48.123,14.870],[48.200,15.330],[48.440,15.610]])}${leg(42,[[48.440,15.610],[48.650,15.780],[48.855,16.049]])}${leg(56,[[48.855,16.049],[49.050,16.300],[49.195,16.608],[49.277,16.999],[49.594,17.251]])}${town(29,'Braunau',48.258,13.035,'start',9,-6)}${town(34,'Enns',48.213,14.475,'middle',0,20)}${town(37,'Krems',48.430,15.610,'end',8,-2)}${town(38,'Vienna',48.208,16.373,'start',9,-5)}${town(37,'Brünn',49.195,16.608,'end',9,-3)}${town(41,'Znaim',48.855,16.049,'end',9,2)}${town(42,'Schöngrabern',48.600,16.070)}${town(56,'Olmütz',49.594,17.251,'end',9,0)}${town(59,'Wischau',49.277,16.999)}</svg><figcaption class="note">Dots: the Russian army’s road, as far as you’ve read.</figcaption></figure>`})();
+  return `<figure class="map5"><svg viewBox="0 0 400 252" role="img" aria-label="Map of the retreat along the Danube, from Braunau in the west to the towns north of Vienna"><path d="${line([[48.574,13.460],[48.450,13.750],[48.310,14.290],[48.230,14.540],[48.210,14.850],[48.170,15.080],[48.230,15.340],[48.390,15.480],[48.400,15.640],[48.340,15.900],[48.330,16.200],[48.220,16.420],[48.110,16.800],[48.140,17.110],[47.950,17.400]])}" fill="none" stroke="var(--water,#7fb0c4)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${line([[47.950,12.950],[48.260,13.030],[48.400,13.330],[48.574,13.460]])}M${line([[47.900,14.450],[48.230,14.520]]).slice(1)}" fill="none" stroke="var(--water,#7fb0c4)" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/><text x="${X(16.720)}" y="${+Y(48.110)+16}" fill="currentColor" style="font-size:11px;font-style:italic;opacity:.75">Danube</text>${leg(34,[[48.258,13.035],[48.160,13.870],[48.280,14.300],[48.213,14.475]])}${leg(37,[[48.213,14.475],[48.123,14.870],[48.200,15.330],[48.440,15.610]])}${leg(42,[[48.440,15.610],[48.650,15.780],[48.855,16.049]])}${leg(56,[[48.855,16.049],[49.050,16.300],[49.195,16.608],[49.277,16.999],[49.594,17.251]])}${town(29,'Braunau',48.258,13.035,'start',9,-6)}${town(34,'Enns',48.213,14.475,'middle',0,20)}${town(37,'Krems',48.430,15.610,'end',8,-2)}${town(38,'Vienna',48.208,16.373,'start',9,-5)}${town(37,'Brünn',49.195,16.608,'end',9,-3)}${town(41,'Znaim',48.855,16.049,'end',9,2)}${town(42,'Schöngrabern',48.600,16.070)}${town(56,'Olmütz',49.594,17.251,'end',9,0)}${town(59,'Wischau',49.277,16.999,'middle',14,19)}</svg><figcaption class="note">Dots: the Russian army’s road, as far as you’ve read.</figcaption></figure>`})();
 
 Object.assign(PG,{
  hussar:{k:'life',d:32,t:'What a hussar is',s:'Light cavalry, and very sure of itself.',
@@ -293,3 +293,50 @@ LEC.push(
      ['And the others',`<p>Put {tushin} next to all that, who couldn’t get a sentence out. Put {P:kutuzov} next to it, who was against attacking and isn’t being asked. The plan is excellent. Everyone says so.</p><p>This week, watch for who looks worried.</p>`]],
   ask:'What have you been in love with that wasn’t a person?',x:['tsarcult','truth'],src:[['World History Encyclopedia: Battle of Austerlitz (spoilers)','https://worldhistory.org/article/2253']]}
 );
+
+/* pictures. u is the file's page number on Wikimedia Commons */
+Object.assign(SRC,{mt:['The Met','https://www.metmuseum.org/art/collection/search/193862'],cc:['Wikimedia Commons','https://commons.wikimedia.org/']});
+[['bem',17820963],['zadig',124748484],['plaque',12003229],['draft9',1837400],['first1868',94704896]].forEach(([k,u])=>{if(PIC[k])PIC[k].u=u});
+Object.assign(PIC,{
+ trumpeter:{a:'Théodore Géricault',t:'Trumpeter of the Hussars, about 1815–20',s:'cc',u:86256213,n:'A French one. Hussars dressed like this in every army.'},
+ hussarserv:{a:'Horace Vernet',t:'A Hussar Embracing a Servant, 1817',s:'cc',u:98022220,p:1,l:1,n:'Hussars had a reputation.'},
+ davydov:{a:NOART,t:'Denis Davydov',s:'td',n:'The hussar and poet {denisov} is modeled on.'},
+ crossing:{a:'Aleksander Orłowski',t:'Fighting for a River Crossing, 1801',s:'cc',u:56944257,l:1},
+ barber:{a:'Johann Adam Klein',t:'Russian Soldiers with a Barber, 1816',s:'cc',u:81908478,p:1,l:1,n:'Drawn from life, a few years later.'},
+ samokish:{a:'Nikolai Samokish',t:'Pavlograd Hussars Setting Fire to a Bridge, about 1912',s:'cc',u:70139972,l:1,n:'{nikolai}’s own regiment, at another bridge, in another year. Look at what they’re carrying.'},
+ durenstein:{a:'After Auguste Sandoz',t:'Marshal Mortier at Dürenstein, engraving, 1843',s:'cc',u:7563229,p:1,l:1,n:'Much of the fighting was by moonlight.'},
+ amstetten:{a:'Prosper Lafaye and Jean Alaux',t:'The Battle of Amstetten, 1830s',s:'cc',u:143661732,l:1,n:'One of the fights on the way to Krems, from the French side.'},
+ kremsmap:{a:'Alexander Mikhailovsky-Danilevsky',t:'Plan of the battle of Krems, 1846',s:'cc',u:9562966,p:1,l:1,n:'From the official Russian history. Tolstoy worked from this historian’s books.'},
+ durmap:{a:'Unknown mapmaker',t:'Plan of the battle of Dürnstein, 1805',s:'cc',u:120999073,l:1,n:'The river, the narrow strip beside it, and the hills.'},
+ keys:{a:'Anne-Louis Girodet',t:'Napoleon Receiving the Keys of Vienna, 1808',s:'cc',u:7556004,l:1,n:'What {bilibin} has just heard about.'},
+ pont:{a:'Guillaume Guillon-Lethière',t:'The Surprise of the Bridge on the Danube, early 1800s',s:'cc',u:15455573,l:1,n:'The two marshals in the middle of their act. The painting is dated November 14. Most histories say the 13th.'},
+ murat:{a:'François Gérard',t:'Marshal Murat, 1805',s:'cc',u:192031315,n:'{bilibin} isn’t exaggerating about the plumes.'},
+ lannes:{a:'Jean-Charles Nicaise Perrin',t:'Marshal Lannes, after 1805',s:'cc',u:37922040},
+ francis2:{a:'Joseph Kreutzinger',t:'The Emperor Francis, about 1805',s:'cc',u:8304554,n:'“At what o’clock did the battle begin?”'},
+ bagration:{a:NOART,t:'Pyotr Bagration',s:'td'},
+ suvalps:{a:'Vasily Surikov',t:'Suvorov Crossing the Alps, 1899',s:'cc',u:21854387,n:'“We’ll make you dance as we did under Suvorov,” says {dolokhov}. This is the war he means, six years earlier.'},
+ suvbag:{a:'Unknown printmaker',t:'Suvorov and Bagration, a popular print',s:'cc',u:3541743,l:1,n:'Suvorov gave {bagration} the saber he’s wearing today.'},
+ orlbattle:{a:'Aleksander Orłowski',t:'Battle Scene, 1802',s:'cc',u:98840629,l:1},
+ goya8:{a:'Francisco de Goya',t:'It Always Happens, from The Disasters of War, 1810s',s:'cc',u:77946879,p:1,l:1},
+ buynitsky:{a:'K. Buynitsky',t:'Schöngrabern, 1805, watercolor, 1898',s:'cc',u:1754129,l:1,n:'The same battle, seen from where nobody in the book ever stands.'},
+ karazin_tushin:{a:'Nikolay Karazin',t:'{tushin}’s battery, watercolor, 1893',s:'cm',u:58845365,l:1,n:'An illustration of today’s chapter, painted while Tolstoy was alive.'},
+ wounded:{a:'Horace Vernet',t:'The Wounded Trumpeter, 1819',s:'cc',u:15466166,l:1},
+ snuffbox:{a:'Miniature by Edward Miles',t:'Snuffbox with a portrait of Alexander I',s:'mt',p:1,l:1},
+ unequal:{a:'Vasily Pukirev',t:'The Unequal Marriage, 1862',s:'cc',u:13499600,n:'Nobody in this church looks happy.'},
+ vyazmitinov:{a:NOART,t:'Sergei Kuzmich Vyazmitinov',s:'td',n:'He’s real. This is the man who couldn’t get past his own name.'},
+ svetlana:{a:'Karl Bryullov',t:'Svetlana Telling Her Fortune, 1836',s:'cc',u:7066306,n:'A girl at a mirror, hoping to see her future husband in it.'},
+ troika:{a:'Nikolai Sverchkov',t:'Troika in Winter',s:'cc',u:80380835,l:1,n:'{P:vasili} is on his way.'},
+ major:{a:'Pavel Fedotov',t:'The Major’s Courtship, 1848',s:'cc',u:13497977,l:1,n:'The suitor is at the door. The bride is trying to leave the room.'},
+ zelentsov:{a:'Kapiton Zelentsov',t:'A Drawing Room with Columns, before 1845',s:'cc',u:13508016,l:1},
+ ftolstoy:{a:'Fyodor Petrovich Tolstoy',t:'Family Portrait, 1830',s:'cc',u:18829967,l:1,n:'A different Tolstoy, a painter, with his family.'},
+ konst:{a:'Aleksander Orłowski',t:'Grand Duke Constantine, 1802',s:'cc',u:14851147},
+ cuirassiers:{a:'Ernest Meissonier',t:'The Cuirassiers of 1805, 1878',s:'cc',u:15835886,l:1,n:'French ones, waiting. The Russians across from them looked just as splendid.'},
+ dolgorukovp:{a:NOART,t:'Prince Pyotr Dolgorukov',s:'td',n:'He was twenty-seven too.'},
+ markov:{a:NOART,t:'Count Arkady Markov',s:'td',n:'He’s the ambassador in the story. He dropped his handkerchief too.'},
+ mortier:{a:NOART,t:'Marshal Mortier',s:'td'},
+ stendhal:{a:NOART,t:'Stendhal',s:'td',n:'Tolstoy said that he learned how to describe war from him.'}
+});
+Object.assign(WALL,{32:['trumpeter','hussarserv'],33:['davydov'],34:['crossing'],35:['barber'],36:['samokish'],37:['durenstein','amstetten','kremsmap'],38:['keys'],39:['talley'],40:['pont','murat','lannes','francis2'],41:['bagration'],42:['murat','appiani'],43:['suvalps','barber'],44:['buynitsky'],45:['bagration','suvbag'],46:['orlbattle'],47:['goya8'],48:['karazin_tushin'],49:['wounded'],50:['snuffbox'],51:['unequal','vyazmitinov'],52:['svetlana','troika'],53:['major'],54:['zelentsov'],55:['ftolstoy'],56:['konst'],57:['cuirassiers','alexander'],58:['dolgorukovp','markov'],59:['alexdawe']});
+Object.assign(FACE,{denisov:[['davydov']],francis:[['francis2','The real one, in the year of the book.']],bagration:[['bagration'],['suvbag']],murat:[['murat']],konstantin:[['konst']],tsar:[['alexander'],['snuffbox'],['alexdawe']],dolgorukov:[['dolgorukovp']]});
+Object.assign(SHOW,{hussar:['trumpeter','samokish'],missingr:['davydov'],retreat:['crossing'],krems:['durenstein','durmap','mortier','kremsmap'],vbridge:['pont','murat','lannes'],schon:['buynitsky','bagration','murat'],artillery:['orlbattle'],snuffbox:['snuffbox'],dowry:['major','unequal'],truth:['officer','stendhal'],tsarcult:['alexander','alexdawe'],'lecture-6':['amstetten','durenstein','keys'],'lecture-7':['suvalps','stendhal','officer'],'lecture-8':['major','unequal','svetlana'],'lecture-9':['cuirassiers','alexander']});
+LEC.find(l=>l.id==='lecture-7').pic='suvalps';

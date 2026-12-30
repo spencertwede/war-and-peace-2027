@@ -7,14 +7,15 @@ tags=collections.Counter()
 for i,f in enumerate(chs):
     t=clean(body(f)); tags.update(re.findall(r'<(/?\w+)',t)); open(f'{O}text/{i+1}.html','w',encoding='utf8').write(t)
 print(dict(tags))
-P=rd('pics.js')+rd('january.js').split('Object.assign(WALL',1)[1]; allc='\n'.join(rd(f) for f in ['pages.js','extras.js','january.js','people.js','days.js'])
+MONTHS=['january.js','february.js']
+P=rd('pics.js')+''.join(rd(m).split('Object.assign(WALL',1)[1] for m in MONTHS); allc='\n'.join(rd(f) for f in ['pages.js','extras.js','people.js','days.js']+MONTHS)
 used=set(re.findall(r"'(\w+)'",P[P.index('/* Walls'):]))|set(re.findall(r"pic:'(\w+)'",allc))|set(re.findall(r'@(\w+)"',allc))|{'wanderer'}
 dim=json.load(open(I+'info.json')); keep={k:v for k,v in dim.items() if k in used and os.path.exists(I+k+'.webp')}
 for k in keep: shutil.copy(I+k+'.webp',O+'img/')
 for k in ('sigbu','sigbo'):
     if os.path.exists(I+k+'.webp') and k not in keep: shutil.copy(I+k+'.webp',O+'img/'); keep[k]=dim.get(k,[300,120])
 open(O+'data.js','w',encoding='utf8').write('window.WP=Object.assign(window.WP||{},{plan:'+rd('plan.json')+',dim:'+json.dumps(keep,separators=(',',':'))+',audio:'+rd('audio.json')+'});\n')
-content='\n'.join(rd(f) for f in ['icons.js','people.js','days.js','pages.js','extras.js','pics.js','january.js'])
+content='\n'.join(rd(f) for f in ['icons.js','people.js','days.js','pages.js','extras.js','pics.js']+MONTHS)
 # the made-up readers never ship
 a=content.index('const TALK=['); b=content.index('];',a)+2; content=content[:a]+'const TALK=[];'+content[b:]
 content=re.sub(r"const WHO=\{.*?\n\};",'const WHO={};',content,count=1,flags=re.S); content=re.sub(r"const GROUP=\{.*?\};\n",'const GROUP={};\n',content,count=1,flags=re.S); content=re.sub(r"const REPLY=\{.*?\};\n",'const REPLY={};\n',content,count=1,flags=re.S)

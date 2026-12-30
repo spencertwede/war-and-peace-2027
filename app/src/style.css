@@ -198,7 +198,7 @@ textarea::placeholder,input::placeholder{color:var(--ink2);opacity:1}
 .alias{display:flex;flex-wrap:wrap;gap:.45rem}
 .alias li{border:1px solid var(--line);padding:.35rem .65rem;font-size:.9375rem;line-height:1.25}
 .alias li b{font-weight:600}.alias li span{display:block;font-size:.8125rem;color:var(--ink2)}
-.sofar li{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.6rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.sofar li{display:grid;grid-template-columns:4.4rem minmax(0,1fr);gap:.6rem;padding:.55rem 0;border-top:1px solid var(--line)}
 .sofar li>span:first-child{color:var(--ink2);font-size:.9375rem;padding-top:.1rem}
 .ties{display:flex;flex-wrap:wrap;gap:.5rem}
 .ties button{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);padding:.35rem .8rem .35rem .35rem;text-align:left}
@@ -333,6 +333,8 @@ textarea::placeholder,input::placeholder{color:var(--ink2);opacity:1}
 }
 @media print{.demo,.tabs,.toast,.veil{display:none}}
 
+.map5{margin:0 0 1.4rem}.map5 svg{display:block;width:100%;max-width:44rem;height:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--floor)}.map5 figcaption{margin-top:.5rem}
+.sofar li>:first-child{white-space:nowrap}
 /* the player, live only */
 .hear{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:.35rem 1rem;align-items:center;max-width:34rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.8rem 0}
 .pp{display:grid;place-items:center;background:var(--wall);color:#fff;border-radius:2px}
