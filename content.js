@@ -377,7 +377,7 @@ const CHECK=['January 31','February 28','March 31','April 30','May 31','June 30'
 const SAMPLE_LETTER='It’s New Year’s Day and I’ve just met forty people at a party, most of them named some kind of prince. I give myself until March.\n\nWhat I want from this year is to finish something slow. I’d like to be a person who reads for ten minutes before looking at the phone. And I’d like us all to still be talking to each other about it in December.\n\nIf you’re reading this, we did it. Go tell somebody.';
 
 /* Every picture: a artist, t title and date, s where the image came from, p=1 for prints and photographs, l=1 for wide ones */
-const SRC={se:['Standard Ebooks','https://standardebooks.org/'],td:['Tolstoy Digital','https://github.com/tolstoydigital/TEI'],tb:['Ida Tarbell, A Life of Napoleon Bonaparte','https://www.gutenberg.org/ebooks/59322'],lt:['Aylmer Maude, The Life of Tolstoy','https://www.gutenberg.org/ebooks/52242'],rs:['Russia as Seen and Described by Famous Writers','https://www.gutenberg.org/ebooks/19534'],sm:['Wirt Gerrare, The Story of Moscow','https://www.gutenberg.org/ebooks/46510'],sg:['Ségur, History of the Expedition to Russia','https://www.gutenberg.org/ebooks/18113']};
+const SRC={cm:['Wikimedia Commons','https://commons.wikimedia.org/wiki/Category:War_and_Peace_(illustrations)'],se:['Standard Ebooks','https://standardebooks.org/'],td:['Tolstoy Digital','https://github.com/tolstoydigital/TEI'],tb:['Ida Tarbell, A Life of Napoleon Bonaparte','https://www.gutenberg.org/ebooks/59322'],lt:['Aylmer Maude, The Life of Tolstoy','https://www.gutenberg.org/ebooks/52242'],rs:['Russia as Seen and Described by Famous Writers','https://www.gutenberg.org/ebooks/19534'],sm:['Wirt Gerrare, The Story of Moscow','https://www.gutenberg.org/ebooks/46510'],sg:['Ségur, History of the Expedition to Russia','https://www.gutenberg.org/ebooks/18113']};
 const NOART='Artist not confirmed';
 const PIC={
  talleyrand:{a:'François Gérard',t:'Madame de Talleyrand, about 1804',s:'se',n:'A hostess of 1804, dressed for exactly this kind of evening.'},
@@ -723,3 +723,15 @@ LEC.push(
   ask:'Which of these people would you most like to have dinner with, and who would you never invite?',x:['ulm','calendar'],src:[['World History Encyclopedia: Ulm campaign','https://www.worldhistory.org/article/2249/ulm-campaign'],['Britannica, 1911: Napoleonic Campaigns','https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Napoleonic_Campaigns']]}
 );
 LEC[0].src=PG.road.src.concat(PG.enghien.src).slice(0,5);LEC[1].src=PG.salon.src.concat(PG.dolokhovs.src).slice(0,4);
+
+/* illustrations of the novel itself, from Wikimedia Commons */
+Object.assign(PIC,{
+ bem:{a:'Elisabeth Boehm',t:'Natasha, from a set of postcards of Tolstoy’s characters, 1914',s:'cm',n:'A Russian artist’s idea of {natasha}, singing.'},
+ zadig:{a:'Bertrand Zadig',t:'Natasha Rostova, woodcut, 1926',s:'cm',p:1},
+ plaque:{a:'Vladimir OKC, photographer',t:'A plaque on a Moscow mansion, 2010',s:'cm',l:1,n:'It says that this house was the model for the Rostovs’ in <i>War and Peace</i>.'},
+ draft9:{a:'Leo Tolstoy',t:'The ninth draft of the opening, 1864',s:'cm',p:1,n:'Scholars have counted fifteen different beginnings.'},
+ first1868:{a:'State Historical Museum, Moscow',t:'Title page of the fourth volume, Moscow, 1868',s:'cm',p:1,n:'The novel came out in six volumes.'}
+});
+FACE.natasha=[['bem'],['tanya'],['bers'],['zadig']];
+WALL[10]=['kremlin','plaque','bertin'];WALL[11]=['benczur','bem','bers','tanya'];WALL[20]=['danceco','bem'];
+SHOW.began=['study','draft9','year1805','first1868','vaults','sofya','officer'];SHOW['lecture-2']=['study','draft9','vaults'];SHOW.tanya=['tanya','bem','bers','sofya'];
