@@ -7,18 +7,18 @@ The `main` branch is the live page. This branch is what it's built from.
 1. Clone the text: `git clone --depth 1 https://github.com/standardebooks/leo-tolstoy_war-and-peace_louise-maude_aylmer-maude /home/claude/wp`
 2. Put this branch's folders at `/home/claude/app`, `/home/claude/live` and `/home/claude/img` (the scripts use those paths; pictures are read from `/home/claude/img/out`).
 3. `cd app && npm install && python3 prep.py` makes the calendar and January's text. `python3 site.py` builds the live page into `/home/claude/site`.
-4. `python3 live/test.py` runs the whole club on a stand-in Sheet (43 checks). `python3 live/test_audio.py` tests the player (29 checks). It needs `/tmp/tone.mp3` and `/tmp/short.mp3`, 70 and 9 seconds long.
+4. `python3 live/test.py` runs the whole club on a stand-in Sheet (43 checks). `python3 live/test_audio.py` tests the player (30 checks). It needs `/tmp/tone.mp3` and `/tmp/short.mp3`, 70 and 9 seconds long (make them with ffmpeg's `sine` source).
 5. `python3 app/quotes.py` checks that every quotation is in the novel word for word. A dozen always show up: titles of articles, and quotations from other books.
-6. `python3 live/feb.py` opens every February page and looks for broken layout, missing pictures and spoilers. Copy it for the next month.
-7. Copy `/home/claude/site` over `main` and push.
+6. `python3 live/month.py 60 90 "" "Bazdeev,Iogel"` opens every page for those days and looks for broken layout, missing pictures and spoilers. The last list is names that mustn't show on the first day. `python3 live/shots.py 90 "day-71=S1,page-club=S2"` takes full-length phone screenshots into `/tmp`.
+7. `tools/push.sh "message"` publishes `/home/claude/site` to `main`. `tools/srcpush.sh "message"` saves this branch. Save often, because the workspace can be wiped between sessions. The scripts in `tools` belong in `/home/claude`.
 
 `Code.gs` runs inside the Google Sheet. Changing it here does nothing until it's pasted there and redeployed as a new version of the same deployment.
 
 ## What's written
 
-- `app/src/days.js`: January 1 to 10. `january.js`: January 11 to 31. `february.js`: February 1 to 28. Each month's file holds its people, threads, pictures, deep dives and lectures.
-- To add a month, write `march.js` in the same shape and add it to the lists in `site.py`, `build.py` and `quotes.py`.
-- March 1 onward still needs, for each day: a title `t`, a line before reading `b`, a note after `a`, a question `q`, a recap `r`, and links `g`; then thread notes, `WHODAY`, new people in `P`, a wall of pictures, and a lecture for each Sunday.
+- `app/src/days.js`: January 1 to 10. `january.js`: January 11 to 31. `february.js`: February 1 to 28. `march.js`: March 1 to 31. Each month's file holds its people, threads, pictures, deep dives and lectures.
+- To add a month, write `april.js` in the same shape and add it to the lists in `site.py`, `build.py` and `quotes.py`.
+- April 1 onward still needs, for each day: a title `t`, a line before reading `b`, a note after `a`, a question `q`, a recap `r`, and links `g`; then thread notes, `WHODAY`, new people in `P`, a wall of pictures, and a lecture for each Sunday.
 
 ## House rules
 
@@ -31,7 +31,6 @@ The `main` branch is the live page. This branch is what it's built from.
 
 | File | What it is | When |
 |---|---|---|
-| hud_plan, hud_night, hud_kutuzov, hud_charge, hud_death | Stanislav Hudeček, from a Czech edition, about 1923 | Volume 1, Part 3, chapters 12 to 19 |
 | pasternak_ball | Leonid Pasternak, Natasha's first ball, 1893 | Volume 2, Part 3 |
 | kivshenko_hunt | Aleksey Kivshenko, the Rostovs hunting at Otradnoe, 1893 | Volume 2, Part 4 |
 | karazin_sleighs | Nikolay Karazin, the sleigh ride to the Melyukovs, 1893 | Volume 2, Part 4 |
@@ -41,12 +40,14 @@ The `main` branch is the live page. This branch is what it's built from.
 | pasternak_moscow | Leonid Pasternak, the shooting of the arsonists, 1893 | Volume 4, Part 1 |
 | karazin_petya | Nikolay Karazin, 1893 | Volume 4, Part 3. Don't name it before then |
 
-## Finding more pictures
+## Finding pictures and sources
 
-The `look` branch of `war-and-peace-2027-audio` searches Wikimedia Commons from GitHub's side. Put search words in `queries.txt` or exact file names in `want.txt`, change any line of `run.sh` so the workflow wakes up, and push. Results come back as `found.json`, `want.json` and `pics/`. Look at every picture before using it: one museum file labeled Suvorov is a photograph of a modern man.
-
-Portraits of real people also come from the Tolstoy Museum's set, at `tolstoydigital/TEI`, `images/illustrations/{id}.png`. It doesn't name the painters, so those labels say the artist isn't confirmed.
+- `tools/finder.py queries.txt 6` searches Wikimedia Commons from GitHub's side, split over several short jobs. Lines can start with `wd:` (look a painting up on Wikidata, best for famous ones), `cat:` (everything in a category), `all:` (every result) or `of:` (a file's categories). `tools/finder.py titles.txt 6 fetch` downloads exact file names into `look/pics`. `show.py` prints results and `sheet.py` makes a contact sheet. Look at every picture before using it.
+- `tools/prep_pics.py` crops and shrinks pictures into `img/out`.
+- `WALL` pictures show before the chapter is read. `AFTER` pictures wait until it has been.
+- Portraits of real people also come from the Tolstoy Museum's set, at `tolstoydigital/TEI`, `images/illustrations/{id}.png`. It doesn't name the painters. Match them on Wikidata, or the label says the artist isn't confirmed.
+- `tools/tol.py` reads Tolstoy's own letters, diaries and drafts from the same archive, and `tolgrep.py` searches the scholars' commentary. `comments/v16_019_141` is the history of how the book was written.
 
 ## Recordings
 
-Copies live in `war-and-peace-2027-audio`, fetched by its own workflow from `list.txt`. Volumes 1 and 2 cover January 1 to June 15. GitHub Pages allows about 1 GB per site, so before June 16, replace volume 1's lines with volumes 3 and 4 (delete `v1` and `v2` as they're finished with). The page falls back to the Internet Archive for anything missing.
+Copies live in two repositories. `war-and-peace-2027-audio` has volumes 1 and 2 (January 1 to June 15), and `war-and-peace-2027-audio-2` has volumes 3 and 4 (June 16 on). The page falls back to the Internet Archive for anything missing.

@@ -17,7 +17,7 @@ try:
     with sync_playwright() as p:
         br=p.chromium.launch(); errs=[]
         def user(link,day,name,store=None):
-            c=br.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1.3); c.add_init_script(f"window.WP={{base:'{B}api/'}};window.__day={day}"); g=c.new_page()
+            c=br.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=1.3); c.route('**://fonts.g*/**',lambda r:r.fulfill(status=200,content_type='text/css',body='')); c.add_init_script(f"window.WP={{base:'{B}api/'}};window.__day={day}"); g=c.new_page()
             g.on('pageerror',lambda e:errs.append(name+': '+str(e))); g.on('console',lambda m:errs.append(name+' C: '+m.text) if m.type=='error' and 'fonts.g' not in m.text and 'ERR_NAME' not in m.text and 'ERR_EMPTY' not in m.text and '404' not in m.text else None)
             g.goto(link); g.wait_for_selector('.wall h1',timeout=9000); g.wait_for_timeout(700); return g
         txt=lambda g,s='#app':g.inner_text(s)
