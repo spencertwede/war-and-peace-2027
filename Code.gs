@@ -204,7 +204,7 @@ function para(t) { return '<p style="margin:0 0 16px">' + t + '</p>'; }
 function invitation(name, groups, link, from) {
   var g = groups.length > 1 ? groups.slice(0, -1).join(', ') + ' and ' + groups[groups.length - 1] : groups[0] || '';
   var item = function (n, t, s) { return '<tr><td valign="top" width="34" style="padding:0 0 14px;font-size:22px;line-height:27px;font-weight:700;color:#14503f">' + n + '</td><td valign="top" style="padding:0 0 14px"><b>' + t + '</b><br>' + s + '</td></tr>'; };
-  return shell('One chapter a day, starting January 1.', site() + 'img/mail-invite.jpg', 'A Russian painting of a woman in a white gown leaning on a chair', ['François Gérard', 'Madame de Talleyrand, about 1804', 250], '', 'You’re invited to read War\u00a0and\u00a0Peace', 'One chapter a day, all year. We start Friday, January 1.',
+  return shell('One chapter a day, starting January 1.', site() + 'img/mail-invite.jpg', 'A painting of a woman in a white gown, standing by a fireplace', ['François Gérard', 'Madame de Talleyrand, about 1804', 250], '', 'You’re invited to read War\u00a0and\u00a0Peace', 'One chapter a day, all year. We start Friday, January 1.',
     para('Hi ' + h(first(name)) + ',') +
     para('I’m reading <i>War and Peace</i> in 2027, and I’d love for you to read it with me. It has 364 short chapters, so one a day gets us to the end on December 30. Most take about six minutes.') +
     para('I made us a place to do it. Every day has that day’s chapter, one question, and a conversation that stays closed until you’ve read. No homework. You can skip a question any time, and catching up is easy.') +
