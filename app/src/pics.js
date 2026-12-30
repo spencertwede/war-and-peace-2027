@@ -26,14 +26,14 @@ const PIC={
  elisa:{a:'Raphael Morghen',t:'Elisa Bonaparte, 1814',s:'tb',p:1,n:'She was given Lucca, one of the two cities in the first line.'},
  novosiltsev:{a:'Stepan Shchukin',t:'Nikolai Novosiltsev, about 1808',s:'td',n:'The envoy everyone at the party is asking about.'},
  hardenberg:{a:NOART,t:'Karl August von Hardenberg, Prussian statesman',s:'td',n:'“I don’t believe a word that Hardenburg says.”'},
- haugwitz:{a:NOART,t:'Christian von Haugwitz, Prussian statesman',s:'td',p:1,n:'“Or Haugwitz either.”'},
+ haugwitz:{a:'F. G. Schmidt',t:'Christian von Haugwitz, Prussian statesman',s:'td',p:1,n:'“Or Haugwitz either.”'},
  maria:{a:'After Alexander Roslin',t:'Maria Feodorovna, 1777',s:'td',n:'The emperor’s mother, as a young woman. {anna} is her maid of honor.'},
  paul:{a:NOART,t:'Paul I of Russia',s:'td',n:'Alexander’s father, killed in 1801.'},
  lavater:{a:NOART,t:'Johann Kaspar Lavater',s:'td',p:1,n:'He claimed to read character from people’s faces. {P:vasili} jokes that Lavater would have found no “bump of paternity” on him.'},
  enghien:{a:NOART,t:'The Duke of Enghien',s:'td',n:'Shot at Vincennes in March 1804. He was thirty-one.'},
  george:{a:NOART,t:'Mademoiselle George',s:'td',n:'The actress in the vicomte’s story.'},
  rumyantsev:{a:NOART,t:'Count Nikolai Rumyantsev',s:'td',n:'“I should advise you to appeal to Rumyántsev,” says {P:vasili}.'},
- rousseau:{a:NOART,t:'Jean-Jacques Rousseau',s:'td',n:'The vicomte blames his Social Contract for {pierre}’s opinions.'},
+ rousseau:{a:'Maurice Quentin de La Tour',t:'Jean-Jacques Rousseau',s:'td',n:'The vicomte blames his Social Contract for {pierre}’s opinions.'},
  louis17:{a:'Joseph-Marie Vien',t:'Louis XVII in the Temple prison, 1793',s:'se',n:'The boy king the vicomte mourns.'},
  federation:{a:'Charles Thévenin',t:'The Festival of the Federation, 1792',s:'se',l:1,n:'The first anniversary of the Bastille, July 14, 1790. The hopeful side of the Revolution {pierre} defends.'},
  sansculotte:{a:'Louis-Léopold Boilly',t:'The singer Chenard as a sans-culotte, 1792',s:'se'},
@@ -73,6 +73,8 @@ const PIC={
 /* Walls: pictures for each day, first one leads */
 const WALL={1:['talleyrand','novosiltsev','maria','lavater'],2:['youngwoman','waldegrave'],3:['cabarrus','enghien','george'],4:['alexander','rumyantsev'],5:['ironcrown','appiani','federation','louis17'],6:['twomen','keats'],7:['gervex','mirror'],8:['tolstoy1862','sofya'],9:['cabs','american'],10:['kremlin','bertin']};
 /* People: [picture, why it's here] */
+/* pictures that appear only after the chapter has been read */
+const AFTER={};
 const FACE={
  anna:[['talleyrand'],['maid']],vasili:[['talley']],elen:[['cabarrus'],['hamelin']],ippolit:[['ducreux']],anatole:[['pemberton','A handsome young man of the period.']],
  lise:[['youngwoman'],['waldegrave']],andrey:[['paelinck','A young man of 1812 with “firm, clearcut features” and a tired look.']],pierre:[['kiprensky','He was a few years older than {pierre}, and also born outside marriage.'],['keats']],

@@ -122,3 +122,7 @@ const P={
     f:['Countess Natálya Rostóva','Countess Natalya Rostov','Countess Natalya Rostov','Countess Natalia Rostova','Countess Natalya Rostova','Countess Natalya Rostov','Countess Natalia Rostov','Countess Natálya Rostóva'],al:[],
     ro:'Mother of the house, worn out by callers',so:[[10,'About forty-five, and tired. She has had twelve children. Today is her name day, and her youngest daughter’s.']],ti:[['crostov','husband'],['annamikh','relation and houseguest']]}
 };
+
+/* who belongs with whom, for the Explore page. Anyone not listed falls under "Everyone else" */
+const CLAN=[['The Rostovs and their friends','crostov crostova vera nikolai natasha petya sonya boris annamikh berg mitenka shinshin akhros julie iogel'],['The Bolkonskys','oldprince andrey lise marya littlen bourienne tikhon mikhiv alpatych nurse'],['The Kuragins','vasili elen anatole ippolit'],['Around {pierre}','pierre bezukhov catiche dolokhov mivanovna bazdeev willarski stevens mishka lorrain'],['{anna}’s drawing room','anna aunt vicomte morio'],['The army','kutuzov bagration tushin denisov nesvitsky zherkov timokhin bogdanich telyanin lavrushka kirsten langeron miloradovich repnin'],['Emperors, generals and diplomats','tsar konstantin francis dolgorukov czartoryski bilibin mack weyrother murat larrey']];
+const clan=(g,ids)=>{const c=CLAN.find(x=>x[0].startsWith(g));if(c)c[1]+=' '+ids;else CLAN.push([g,ids])};

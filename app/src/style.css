@@ -335,6 +335,8 @@ textarea::placeholder,input::placeholder{color:var(--ink2);opacity:1}
 
 .map5{margin:0 0 1.4rem}.map5 svg{display:block;width:100%;max-width:44rem;height:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--floor)}.map5 figcaption{margin-top:.5rem}
 .sofar li>:first-child{white-space:nowrap}
+.then{--h:20rem;display:flex;flex-wrap:wrap;gap:1.6rem 1.4rem;margin-top:.7rem}.then .work img{box-shadow:0 0 0 1px var(--line)}.then .work figcaption{margin-top:.7rem}
+.clan{border-top:1px solid var(--line)}.clan:last-child{border-bottom:1px solid var(--line)}.clan summary{display:flex;align-items:center;gap:.6rem;padding:.8rem 0;font-weight:600;font-size:1.0625rem;cursor:pointer;list-style:none}.clan summary::-webkit-details-marker{display:none}.clan summary span{color:var(--ink2);font-weight:400}.clan summary::after{content:"+";margin-left:auto;font-weight:400;font-size:1.5rem;line-height:1;color:var(--ink2)}.clan[open] summary::after{content:"–"}.clan .grid{padding:.3rem 0 1.5rem}
 /* the player, live only */
 .hear{display:grid;grid-template-columns:3.5rem minmax(0,1fr);gap:.35rem 1rem;align-items:center;max-width:34rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.8rem 0}
 .pp{display:grid;place-items:center;background:var(--wall);color:#fff;border-radius:2px}

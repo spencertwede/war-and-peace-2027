@@ -105,7 +105,7 @@ function loc(d){
 /* ---------- pieces ---------- */
 const av=(w)=>`<span class="av" style="background:${WHO[w].c}" aria-hidden="true">${WHO[w].n[0]}</span>`;
 const obj=(id,un)=>`<span class="obj${un?' un':''}">${icon(P[id].ic)}</span>`;
-const thumb=k=>{const p=PG[k];return p.pic?`<img class="th" src="${src(p.pic)}" alt="">`:p.ic?`<span class="obj">${icon(p.ic)}</span>`:`<span class="obj"><span class="letters">${{names:'И Б',englishes:'Aa'}[k]||'Aa'}</span></span>`};
+const thumb=k=>{const p=PG[k],q=p.pic||(SHOW[k]&&[].concat(SHOW[k][0])[0]);return q&&PIC[q]?`<img class="th" src="${src(q)}" alt="">`:p.ic?`<span class="obj">${icon(p.ic)}</span>`:`<span class="obj"><span class="letters">${{names:'И Б',englishes:'Aa'}[k]||'Aa'}</span></span>`};
 const pgMin=k=>Math.max(2,Math.round((JSON.stringify(PG[k].b).replace(/<[^>]+>/g,' ').split(/\s+/).length+40)/110));
 const lecMin=l=>Math.max(3,Math.round(JSON.stringify(l.b).replace(/<[^>]+>/g,' ').split(/\s+/).length/130));
 const row=k=>`<a class="row" href="#page-${k}">${thumb(k)}<span><b>${T(PG[k].t,1)}</b><span class="note">${KIND[PG[k].k]}, ${pgMin(k)} min</span></span></a>`;
@@ -118,6 +118,7 @@ function hero(d,o={}){
 }
 const label=(k,extra)=>{const p=PIC[k],n=extra||p.n;return `<b>${p.a||'Tolstoy Museum'}</b>${T(p.t,1)}${n?`<span class="say2">${T(n,1)}</span>`:''}`};
 const fig=(k,extra,big)=>{const p=PIC[k],d=DIM[k]||[1,1];return `<figure class="work${p.p?' print':''}" style="--r:${(d[0]/d[1]).toFixed(3)}"><button data-a="look" data-k="${k}"${extra?` data-n="${esc(extra)}"`:''} aria-label="Look closer: ${esc(T(p.t,1))}"><img src="${src(k)}" alt="${esc(T(p.t,1))}"${big?'':' loading="lazy"'}></button><figcaption>${label(k,extra)}</figcaption></figure>`};
+const then=d=>AFTER[d]?`<div class="then">${AFTER[d].map(x=>Array.isArray(x)?fig(x[0],x[1]):fig(x)).join('')}</div>`:'';
 const wallrow=(list,big)=>`<div class="walk" data-n="${list.length}"><div class="works" tabindex="0" role="group" aria-label="${plural(list.length,'picture')}">${list.map((x,i)=>Array.isArray(x)?fig(x[0],x[1],big&&!i):fig(x,'',big&&!i)).join('')}</div>${list.length>1?`<div class="steps2"><button data-a="walk" data-n="-1" aria-label="Previous picture">‹</button><span class="count">1 of ${list.length}</span><button data-a="walk" data-n="1" aria-label="Next picture">›</button></div>`:''}</div>`;
 const tomb=c=>`<figcaption class="tomb"><b>${c[0]}</b>${T(c[1],1)}${c[2]?`<br>${T(c[2],1)}`:''}</figcaption>`;
 const whoRow=d=>WHODAY[d]?`<div><h3>In this chapter</h3><div class="who" style="margin-top:.7rem">${WHODAY[d].split(' ').map(id=>`<button data-a="person" data-id="${id}">${obj(id)}${esc(cap(nameOf(id,1)))}</button>`).join('')}</div></div>`:'';
@@ -206,7 +207,7 @@ function dayView(d,today){
   const a=DAY[d],r=isRead(d),dn=S.done[d],lec=lecOf(d),miss=due(),late=today&&miss.length>1;
   const when=d===S.day?long(d):d<S.day?`Day ${d}, ${short(d)}`:`Day ${d}, coming ${short(d)}`;
   const intro=`<div class="stack-l col">${a&&!r?`<p class="lead">${T(a.b)}</p>`:''}${readBlock(d)}${r?'':whoRow(d)}</div>`;
-  const after=r?(dn?(a?`<div class="two"><div class="stack-l"><div class="stack-s"><h2>After you’ve read</h2><p class="lead">${T(a.a)}</p></div>${whoRow(d)}</div><div>${convo(d)}</div></div>`:convo(d)):`<div class="two"><div class="stack-s"><h2>After you’ve read</h2><p class="lead">${a?T(a.a):'The note for this day isn’t written yet.'}</p></div><div>${ask(d)}</div></div>`):`<div class="locked"><span class="faces">${faces().map(av).join('')}</span><span>${(()=>{const n=new Set(GK().flatMap(g=>theirs(g,d).map(m=>LIVE?m.id:m.g+m.i))).size;return n?`${plural(n,'message')} waiting for you after the chapter.`:'The conversation opens after you’ve read.'})()}</span></div>`;
+  const after=r?(dn?(a?`<div class="two"><div class="stack-l"><div class="stack-s"><h2>After you’ve read</h2><p class="lead">${T(a.a)}</p>${then(d)}</div>${whoRow(d)}</div><div>${convo(d)}</div></div>`:convo(d)):`<div class="two"><div class="stack-s"><h2>After you’ve read</h2><p class="lead">${a?T(a.a):'The note for this day isn’t written yet.'}</p>${then(d)}</div><div>${ask(d)}</div></div>`):`<div class="locked"><span class="faces">${faces().map(av).join('')}</span><span>${(()=>{const n=new Set(GK().flatMap(g=>theirs(g,d).map(m=>LIVE?m.id:m.g+m.i))).size;return n?`${plural(n,'message')} waiting for you after the chapter.`:'The conversation opens after you’ve read.'})()}</span></div>`;
   const nx=d<S.day&&r&&dn&&due()[0]?`<div class="btns"><button class="btn go" data-a="goday" data-d="${due()[0]}">Next up: Day ${due()[0]}, ${mins(due()[0])} min</button></div>`:'';
   return hero(d,{when})+(LIVE&&today?paper(readyCard()):'')+(late?paper(catchUp(false)):'')+paper(intro)+paper(nx?after+`<div style="margin-top:1.75rem">${nx}</div>`:after)+
     paper(lec?`<div class="col">${lecCard(lec)}</div>`:'',d===1?`<div class="two">${letterCard()}${threadCard(d)||'<div></div>'}</div>`:threadCard(d)?`<div class="col">${threadCard(d)}</div>`:'',r&&further(d)?`<div class="col">${further(d)}</div>`:'');
@@ -230,9 +231,14 @@ function exploreView(){
   const hitP=id=>{const p=P[id];return [...p.n,...(p.f||[]),...p.al.map(a=>a[0]),p.ru].some(x=>x&&bare(x.toLowerCase()).includes(qs)||x&&x.toLowerCase().includes(QS.trim().toLowerCase()))},hitG=k=>bare((T(PG[k].t,1)+' '+T(PG[k].s,1)).toLowerCase()).includes(qs);
   const pp=qs?met.filter(hitP):met,gg=qs?pages.filter(hitG):pages,ll=qs?lecs.filter(l=>bare((l.t+l.s).toLowerCase()).includes(qs)):lecs;
   const by=k=>gg.filter(x=>PG[x].k===k);
-  const sec=(k)=>by(k).length?`<div class="stack-s"><h2>${KIND[k]}</h2><div class="rows pair">${by(k).map(row).join('')}</div></div>`:'';
-  return `<div id="ex">${paper(pp.length?`<div class="stack"><h2>People you’ve met</h2><div class="grid">${pp.map(id=>`<button data-a="person" data-id="${id}">${obj(id,P[id].ic==='frame')}${esc(cap(nameOf(id,1)))}</button>`).join('')}</div>${qs?'':'<p class="note">Each person is shown by something Tolstoy gives them. More arrive as you read.</p>'}</div>`:'',
-    ll.length?`<div class="stack-s"><h2>Sunday lectures</h2><div class="rows pair">${ll.map(lrow).join('')}</div></div>`:'',sec('history'),sec('place'),sec('life'),sec('book'),sec('people'),
+  const fold=(h,a,f)=>{const n=!qs&&a.length>6?4:a.length,z=n<a.length?a.slice().reverse():a;return a.length?`<div class="stack-s"><h2>${h}</h2><div class="rows pair">${z.slice(0,n).map(f).join('')}</div>${n<a.length?`<details class="clan"><summary>All ${a.length}, from the start</summary><div class="rows pair">${a.map(f).join('')}</div></details>`:''}</div>`:''};
+  const sec=(k)=>fold(KIND[k],by(k).sort((x,y)=>PG[x].d-PG[y].d),row);
+  const tile=id=>`<button data-a="person" data-id="${id}">${obj(id,P[id].ic==='frame')}${esc(cap(nameOf(id,1)))}</button>`,grid=a=>`<div class="grid">${a.map(tile).join('')}</div>`;
+  const late=[...new Set([4,3,2,1,0].flatMap(i=>(WHODAY[seen-i]||'').split(' ')).reverse())].filter(id=>pp.includes(id)).slice(0,9),left=new Set(pp);
+  const clans=[...CLAN.map(([h,s])=>[h,s.split(' ').filter(id=>left.delete(id))]),['Everyone else',[]]];clans[clans.length-1][1]=[...left];
+  const people=qs||pp.length<16?`<div class="stack"><h2>People you’ve met</h2>${grid(pp)}${qs?'':'<p class="note">Each person is shown by something Tolstoy gives them. More arrive as you read.</p>'}</div>`:`<div class="stack"><h2>In the last few chapters</h2>${grid(late)}</div><div class="stack-s" style="margin-top:2rem"><h2>Everyone you’ve met</h2><div>${clans.filter(c=>c[1].length).map(([h,a])=>`<details class="clan"><summary>${T(h,1)} <span>${a.length}</span></summary>${grid(a)}</details>`).join('')}</div><p class="note">Each person is shown by something Tolstoy gives them. More arrive as you read.</p></div>`;
+  return `<div id="ex">${paper(pp.length?people:'',
+    fold('Sunday lectures',ll,lrow),sec('history'),sec('place'),sec('life'),sec('book'),sec('people'),
     !(pp.length+gg.length+ll.length)?`<p>${qs?`Nothing on view matches “${esc(QS)}”. People appear here once you’ve met them.`:'The people appear here once you’ve read the first chapter.'}</p>`:'')}</div>`;
 }
 const exploreShell=()=>`<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><h1 class="big">Look something up</h1></div></section>${paper(`<label class="vh" for="find">Search people, events and ideas</label><input class="search" id="find" type="search" value="${esc(QS)}" placeholder="Try Andrew, Andrei or Andrey" autocomplete="off">`)}<div id="exwrap">${exploreView()}</div>`;
@@ -312,7 +318,7 @@ function pageView(k){
 }
 function lecView(id){
   const l=LEC.find(z=>z.id===id);if(!l)return dayView(S.day,1);
-  return `<section class="wall v1">${bar(`Sunday, ${l.date}`)}<div class="wrap" style="padding-block:.6rem 1.4rem"><div class="stack-s col"><p>Sunday lecture, ${lecMin(l)} min</p><h1 class="big">${T(l.t,1)}</h1><p class="lead">${T(l.s,1)}</p></div></div>${wallrow(SHOW[id]||[l.pic],1)}<div style="height:1.6rem"></div></section>`+
+  return `<section class="wall v${volOf(l.at)}">${bar(`Sunday, ${l.date}`)}<div class="wrap" style="padding-block:.6rem 1.4rem"><div class="stack-s col"><p>Sunday lecture, ${lecMin(l)} min</p><h1 class="big">${T(l.t,1)}</h1><p class="lead">${T(l.s,1)}</p></div></div>${wallrow(SHOW[id]||[l.pic],1)}<div style="height:1.6rem"></div></section>`+
   paper(`<div class="prose lead">${l.b.map(s=>`<section>${s[0]?`<h2>${T(s[0],1)}</h2>`:''}${T(s[1])}</section>`).join('')}</div>`,`<div class="stack col"><h2>Take this to your groups</h2><p class="q">${T(l.ask)}</p><button class="btn go" data-a="goday" data-d="${Math.min(l.at,S.day)}">Go to Day ${l.at}</button></div>`,`<div class="stack-s col"><h2>Go further</h2><div class="rows">${l.x.filter(x=>PG[x]&&PG[x].d<=S.day).map(row).join('')}</div>${l.src?`<div class="prose src"><h2 style="margin-top:1.4rem">Where this comes from</h2><ul>${l.src.map(z=>`<li><a href="${esc(z[1])}" target="_blank" rel="noopener">${z[0]}</a></li>`).join('')}</ul></div>`:''}</div>`);
 }
 function personView(id){
@@ -386,7 +392,7 @@ function render(keep){
   if(m&&+m[2]>=1&&+m[2]<=N){if(m[1]==='read'){v=readerView(+m[2])}else v=dayView(+m[2],+m[2]===S.day);cls='v'+volOf(+m[2])}
   else if(h==='talk'){v=talkView();tab='talk'}else if(h==='explore'){v=exploreShell();tab='explore'}else if(h==='plan'){v=planView();tab='plan'}
   else if(h==='you'){v=youView();tab=''}else if(h==='thread'){v=threadView();tab=''}else if(h==='letter'){v=letterView();tab=''}
-  else if(h.startsWith('page-')){v=pageView(h.slice(5));tab='explore'}else if(h.startsWith('lecture-')){v=lecView(h);tab='explore';cls='v1'}else if(h.startsWith('who-')){v=personView(h.slice(4));tab='explore'}
+  else if(h.startsWith('page-')){v=pageView(h.slice(5));tab='explore'}else if(h.startsWith('lecture-')){v=lecView(h);tab='explore';cls='v'+volOf((LEC.find(l=>l.id===h)||LEC[0]).at)}else if(h.startsWith('who-')){v=personView(h.slice(4));tab='explore'}
   else v=dayView(S.day,1);
   if(LIVE&&homeHelp&&h.startsWith('join-')){v=homeView();tab=''}
   const rd=m&&m[1]==='read'&&TEXT[+m[2]];

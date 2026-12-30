@@ -60,7 +60,7 @@ js=r'''
 const fs=require('fs');const c=fs.readFileSync(process.argv[2]+'content.js','utf8');
 const X=new Function(c+';return{P,DAY,WALL,PIC,EDK}')();const plan=JSON.parse(fs.readFileSync(process.argv[3]+'plan.json','utf8')),W=['','One','Two','Three','Four','Five'],V=['','Volume One','Volume Two','Volume Three','Volume Four','Epilogue'];
 const T=s=>String(s||'').replace(/\{(P:|=)?(\w+)(?:@\w+)?\}/g,(m,k,id)=>{const p=X.P[id];return(k==='P:'?p.pre||'':'')+(p.n[1]||p.n[2]||p.n[0])}).replace(/<[^>]+>/g,'');
-const o={},pic={};plan.plan.forEach(([pi,ch,w],i)=>{const d=i+1,a=X.DAY[d],[v,p]=plan.parts[pi],k=a&&X.WALL[d]&&X.WALL[d][0];o[d]={t:a?T(a.t):'',b:a?T(a.b):'',w:(v===5?'Epilogue':V[v])+', Part '+W[p],m:Math.max(1,Math.round(w/238)),v};if(k){o[d].p=[X.PIC[k].a||'Tolstoy Museum',T(X.PIC[k].t)];pic[d]=k}});
+const o={},pic={};plan.plan.forEach(([pi,ch,w],i)=>{const d=i+1,a=X.DAY[d],[v,p]=plan.parts[pi],k=a&&X.WALL[d]&&[].concat(X.WALL[d][0])[0];o[d]={t:a?T(a.t):'',b:a?T(a.b):'',w:(v===5?'Epilogue':V[v])+', Part '+W[p],m:Math.max(1,Math.round(w/238)),v};if(k){o[d].p=[X.PIC[k].a||'Tolstoy Museum',T(X.PIC[k].t)];pic[d]=k}});
 fs.writeFileSync('/tmp/mail.json',JSON.stringify([o,pic]));'''
 open('/tmp/mk.js','w').write(js); subprocess.run(['node','/tmp/mk.js',O,S],check=True)
 from PIL import Image
