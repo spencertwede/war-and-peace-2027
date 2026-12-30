@@ -4,10 +4,10 @@
 const au=document.createElement('audio');au.preload='auto';au.setAttribute('playsinline','');document.body.append(au);
 const mbar=document.createElement('div');mbar.id='mini';mbar.hidden=true;document.body.append(mbar);
 let AU={d:0,i:0,busy:false,err:false,tried:0},READY={},prepping=false,shown='';
-const HOSTED='../war-and-peace-2027-audio/',RATES=[1,1.15,1.3,1.5,.85];
+const HOSTED=v=>v<2?'../war-and-peace-2027-audio/':'../war-and-peace-2027-audio-2/',RATES=[1,1.15,1.3,1.5,.85];
 const files=d=>{const e=AUD.d[d-1];return e?[[e[0],e[1],e[2]]].concat(e[3]?[[e[0],e[3],e[4]]]:[]):[]};
 const lengthOf=d=>files(d).reduce((t,f)=>t+f[2],0),before=(d,i)=>files(d).slice(0,i).reduce((t,f)=>t+f[2],0);
-const near=(d,i)=>new URL(`${HOSTED}v${files(d)[i][0]+1}/${String(files(d)[i][1]).padStart(3,'0')}.mp3`,location.href.split('#')[0]).href;
+const near=(d,i)=>new URL(`${HOSTED(files(d)[i][0])}v${files(d)[i][0]+1}/${String(files(d)[i][1]).padStart(3,'0')}.mp3`,location.href.split('#')[0]).href;
 const far=(d,i)=>mp3(files(d)[i][0],files(d)[i][1]).replace('//www.','//');
 const kid=(d,i)=>d+'-'+i,clockOf=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const spot=()=>AU.d?before(AU.d,AU.i)+(au.currentTime||0):0;

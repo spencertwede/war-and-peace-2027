@@ -1,4 +1,5 @@
 import subprocess,json,urllib.request,sys
+A,Z=int(sys.argv[1]),int(sys.argv[2]); SHOTS=[x.split('=') for x in sys.argv[3].split(',') if x] if len(sys.argv)>3 else []; EARLY=sys.argv[4].split(',') if len(sys.argv)>4 else []
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['node','/home/claude/live/harness.js','8001'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT); srv.stdout.readline()
 B='http://localhost:8001/'; ctl=lambda js: json.loads(urllib.request.urlopen(urllib.request.Request(B+'_ctl',data=js.encode())).read())
@@ -16,23 +17,22 @@ try:
             if o>1: bad.append((where,'overflow',o))
             b=g.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)"); 
             if b: bad.append((where,'images',b[:2]))
-        g=page(59); S=g.evaluate("Object.keys(__app.S()).length")
-        g.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:59},(_,i)=>i+1);S.skip=S.read.slice();__app.go('today')})()")
-        for d in range(32,60): g.evaluate(f"location.hash='day-{d}'"); g.wait_for_timeout(110); chk(g,f'day {d}')
+        g=page(Z); S=g.evaluate("Object.keys(__app.S()).length")
+        g.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:ZZ},(_,i)=>i+1);S.skip=S.read.slice();__app.go('today')})()".replace("ZZ",str(Z)).replace("AA",str(A)))
+        for d in range(A,Z+1): g.evaluate(f"location.hash='day-{d}'"); g.wait_for_timeout(110); chk(g,f'day {d}')
         for k in g.evaluate("Object.keys(PG)"): g.evaluate(f"location.hash='page-{k}'"); g.wait_for_timeout(60); chk(g,'page '+k)
         for k in g.evaluate("Object.keys(P)"): g.evaluate(f"location.hash='who-{k}'"); g.wait_for_timeout(40); chk(g,'who '+k)
         for k in g.evaluate("LEC.map(l=>l.id)"): g.evaluate(f"location.hash='{k}'"); g.wait_for_timeout(60); chk(g,k)
         for h in ('explore','plan','talk','thread','you'): g.evaluate(f"location.hash='{h}'"); g.wait_for_timeout(150); chk(g,h)
         # nothing from later than the reader has reached
-        early=page(33); early.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:33},(_,i)=>i+1);__app.go('today')})()")
+        early=page(A); early.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:AA},(_,i)=>i+1);__app.go('today')})()".replace("ZZ",str(Z)).replace("AA",str(A)))
         leaks=early.evaluate("""(()=>{const out=[];for(const k in PG)if(PG[k].d>33&&__app.view&&0)out.push(k);return out})()"""); early.evaluate("location.hash='explore'"); early.wait_for_timeout(200); t=early.inner_text('body')
-        for w in ('Tushin','Bilibin','snuffbox','Schöngrabern','Weyrother','Dolgorukov','unicorn','Czartoryski'): 
-            if w in t: bad.append(('explore on day 33','too early',w))
+        for w in EARLY: 
+            if w in t: bad.append((f'explore on day {A}','too early',w))
         early.evaluate("location.hash='page-retreat'"); early.wait_for_timeout(150); r=early.inner_text('body')
-        print('map on day 33 shows:',early.evaluate("[...document.querySelectorAll('.map5 text')].map(t=>t.textContent)")); g.evaluate("location.hash='page-retreat'"); g.wait_for_timeout(200); print('map on day 59 shows:',g.evaluate("[...document.querySelectorAll('.map5 text')].map(t=>t.textContent)"))
-        shots=[('day-32','F1'),('day-40','F2'),('day-51','F3'),('page-retreat','F4'),('who-tushin','F5'),('lecture-7','F6'),('page-snuffbox','F7'),('day-48','F8')]
-        for h,n in shots: g.evaluate(f"location.hash='{h}'"); g.wait_for_timeout(500); g.evaluate("scrollTo(0,0)"); g.wait_for_timeout(200); g.screenshot(path=f'/tmp/{n}.png')
-        w=page(59,1200,860,'dark'); w.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:59},(_,i)=>i+1);__app.go('today')})()"); 
-        for h,n in (('page-retreat','G1'),('day-36','G2')): w.evaluate(f"location.hash='{h}'"); w.wait_for_timeout(600); w.evaluate("scrollTo(0,0)"); w.wait_for_timeout(200); w.screenshot(path=f'/tmp/{n}.png')
+        print('map on the first day shows:',early.evaluate("[...document.querySelectorAll('.map5 text')].map(t=>t.textContent)")); g.evaluate("location.hash='page-retreat'"); g.wait_for_timeout(200); print('map on the last day shows:',g.evaluate("[...document.querySelectorAll('.map5 text')].map(t=>t.textContent)"))
+        for h,n in SHOTS: g.evaluate(f"location.hash='{h}'"); g.wait_for_timeout(500); g.evaluate("scrollTo(0,0)"); g.wait_for_timeout(200); g.screenshot(path=f'/tmp/{n}.png')
+        w=page(Z,1200,860,'dark'); w.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:ZZ},(_,i)=>i+1);__app.go('today')})()".replace("ZZ",str(Z)).replace("AA",str(A))); 
+        for h,n in ((f'day-{A+5}','G1'),(f'day-{Z-3}','G2')): w.evaluate(f"location.hash='{h}'"); w.wait_for_timeout(600); w.evaluate("scrollTo(0,0)"); w.wait_for_timeout(200); w.screenshot(path=f'/tmp/{n}.png')
         print('errors',errs[:5]); print('problems',len(bad)); [print(b) for b in bad[:20]]; br.close()
 finally: srv.kill()

@@ -24,7 +24,7 @@ try:
                 if rg and rg.startswith('bytes='):
                     a=int(rg[6:].split('-')[0] or 0); h['Content-Range']=f'bytes {a}-{len(body)-1}/{len(body)}'; return route.fulfill(status=206,headers=h,body=body[a:])
                 route.fulfill(status=200,headers=h,body=body)
-            c.route('**/war-and-peace-2027-audio/**',lambda r:serve(r,'near')); c.route('**://archive.org/**',lambda r:serve(r,'far')); return c
+            c.route('**/war-and-peace-2027-audio/**',lambda r:serve(r,'near')); c.route('**/war-and-peace-2027-audio-2/**',lambda r:serve(r,'near')); c.route('**://archive.org/**',lambda r:serve(r,'far')); return c
         def page(c,link,n=900):
             g=c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(link); g.wait_for_selector('.wall h1'); g.wait_for_timeout(n); return g
         st=lambda g:g.evaluate("(()=>{const a=document.querySelector('audio');return{t:a.currentTime,p:a.paused,src:(a.getAttribute('src')||''),h:document.querySelector('.hear .hs')&&document.querySelector('.hear .hs').textContent,b:document.querySelector('.hear .ht')&&document.querySelector('.hear .ht').textContent}})()")
@@ -40,6 +40,7 @@ try:
         c.mode.update(far=True); g.evaluate("window.__day=2;document.dispatchEvent(new Event('visibilitychange'))"); g.wait_for_timeout(1500); ok('yesterday’s file is cleared, the next two are kept',sorted(cached(g))==['2-0','3-0'],cached(g)); ok('today’s says it’s ready','Ready to play' in (st(g)['h'] or ''),st(g)); g.screenshot(path='/tmp/A5.png')
         # copies next door
         c=ctx(near=True); g=page(c,L[1]); g.click('.hear .pp'); g.wait_for_timeout(1200); s=st(g); ok('uses the copies on this site when they exist','war-and-peace-2027-audio/v1/001.mp3' in s['src'] or 'war-and-peace' in s['src'],s); g.wait_for_timeout(4500); ok('and never asks the Archive',all(h[0]=='near' for h in c.hits),c.hits)
+        c=ctx(near=True,day=200); g=page(c,L[1]); g.evaluate("location.hash='day-200'"); g.wait_for_timeout(400); g.click('.hear .pp'); g.wait_for_timeout(1200); s=st(g); ok('the second half of the year comes from the second repository','war-and-peace-2027-audio-2/v3/' in s['src'] and not s['p'],s)
         # the Archive won't let the page read its files, only play them
         c=ctx(cors=False); g=page(c,L[1]); g.click('.hear .pp'); g.wait_for_timeout(1500); ok('no permission to fetch ahead: still plays',not st(g)['p'] and st(g)['t']>.3,st(g)); g.wait_for_timeout(4500); ok('…without breaking what’s playing',not st(g)['p']); g.reload(); g.wait_for_timeout(2500); s=st(g); ok('…and warms up the stream on opening','archive.org' in s['src'],s); g.click('.hear .pp'); g.wait_for_timeout(700); ok('…which then plays',not st(g)['p'],st(g))
         c=ctx(far=False); g=page(c,L[1]); g.evaluate("(()=>{window.EV=[];const a=document.querySelector('audio');['error','playing','pause','waiting','loadstart','emptied'].forEach(e=>a.addEventListener(e,()=>EV.push(Math.round(performance.now())+' '+e+' '+(a.getAttribute('src')||'').slice(-14))))})()"); g.click('.hear .pp'); g.wait_for_timeout(1500); print(g.evaluate('EV')); g.wait_for_timeout(1500); ok('nothing reachable: says so','didn’t load' in st(g)['b'],st(g)); c.mode.update(far=True); g.click('.hear .pp'); g.wait_for_timeout(1500); ok('and recovers on the next press',not st(g)['p'],st(g))
