@@ -43,26 +43,29 @@ function setup() {
     if (s.getLastRow() < 1) {
       s.getRange(1, 1, 1, HEAD[n].length).setValues([HEAD[n]]).setFontWeight('bold').setBackground('#14503f').setFontColor('#ffffff');
       s.setFrozenRows(1);
-      if (n !== 'Settings') s.getRange(1, 1, s.getMaxRows(), HEAD[n].length).setNumberFormat('@');
     }
+    if (n !== 'Settings') s.getRange(1, 1, s.getMaxRows(), HEAD[n].length).setNumberFormat('@');
   }
-  if (tab('Settings').getLastRow() < 2) tab('Settings').getRange(2, 1, 5, 3).setValues([
+  if (tab('Settings').getLastRow() < 2) tab('Settings').getRange(2, 1, 6, 3).setValues([
     ['Page address', SITE, 'Where the club page lives. Links and emails use it.'],
     ['Your first name', '', 'Shown on the page as the person who keeps the Sheet.'],
     ['Reminder hour', 6, 'Hour of the morning email, 0 to 23. Only people who have not read yet get one.'],
     ['Reminders', 'on', 'Type off to stop all reminder emails.'],
+    ['Time zone', Session.getScriptTimeZone(), 'Decides when a new day starts for the morning email.'],
     ['Script address', '', 'Fills itself in after you deploy.']]);
+  b.setSpreadsheetTimeZone(tz());
   tab('People').hideColumns(7, 5);
   ['Reactions', 'Private'].forEach(function (x) { tab(x).hideSheet(); });
   var first = b.getSheetByName('Sheet1'); if (first && first.getLastRow() === 0) b.deleteSheet(first);
   b.setActiveSheet(tab('People'));
   timer();
-  return say('The Sheet is ready.\n\nOn the People tab, type a name, an email and the groups for each person, separated by commas (for example: Family, Friends). Include yourself.\n\nThen deploy the script as a web app and open its address once.');
+  return say('The Sheet is ready.\n\nOn the People tab, type a name, an email and the groups for each person, separated by commas (for example: Family, Friends). Include yourself.\n\nIf you haven’t yet, deploy the script as a web app and open its address once.');
 }
 function timer() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'morning') ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('morning').timeBased().everyDays(1).atHour(Number(setting('Reminder hour')) || 6).create();
+  ScriptApp.newTrigger('morning').timeBased().everyDays(1).atHour(setting('Reminder hour') === '' ? 6 : Number(setting('Reminder hour'))).inTimezone(tz()).create();
 }
+function tz() { return String(setting('Time zone') || book().getSpreadsheetTimeZone()); }
 function setting(k) { var v = rows('Settings').filter(function (r) { return r[0] === k; })[0]; return v ? v[1] : ''; }
 function putSetting(k, v) { var r = rows('Settings'), i; for (i = 0; i < r.length; i++) if (r[i][0] === k) { tab('Settings').getRange(i + 2, 2).setValue(v); return; } tab('Settings').appendRow([k, v, '']); }
 function site() { return String(setting('Page address') || SITE).trim().replace(/[?#].*$/, '').replace(/\/?$/, '/'); }
@@ -119,7 +122,7 @@ function answer(q) {
   });
   var line = [JSON.stringify(set || {}), JSON.stringify(prog), JSON.stringify(ch)];
   if (ch.p === now || ch.s === now) tab('People').getRange(at + 2, C.set + 1, 1, 3).setValues([line]);
-  var stamp = Utilities.formatDate(new Date(now), book().getSpreadsheetTimeZone(), 'MMM d, h:mm a');
+  var stamp = Utilities.formatDate(new Date(now), tz(), 'MMM d, h:mm a');
   if (q.full && me[C.seen] !== stamp) tab('People').getRange(at + 2, C.seen + 1).setValue(stamp);
 
   var since = Number(q.since) || 0, want = (q.want || []).map(Number), a = { now: now, me: id };
@@ -181,7 +184,7 @@ function str(v) { v = String(v == null ? '' : v); return /^[=+\-@']/.test(v) ? "
 
 /* ---------- emails ---------- */
 function mailDays() { return JSON.parse(UrlFetchApp.fetch(site() + 'mail.json').getContentText()); }
-function dayNumber() { var s = Utilities.formatDate(new Date(), book().getSpreadsheetTimeZone(), 'yyyy-MM-dd').split('-').map(Number); return Math.round((Date.UTC(s[0], s[1] - 1, s[2]) - Date.UTC(2027, 0, 1)) / 864e5) + 1; }
+function dayNumber() { var s = Utilities.formatDate(new Date(), tz(), 'yyyy-MM-dd').split('-').map(Number); return Math.round((Date.UTC(s[0], s[1] - 1, s[2]) - Date.UTC(2027, 0, 1)) / 864e5) + 1; }
 function h(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 var FONT = "font-family:Commissioner,'Gill Sans','Trebuchet MS',Verdana,sans-serif;";
 function shell(pre, pic, alt, credit, num, title, sub, body, wall) {
@@ -230,7 +233,7 @@ function sendInvites() {
   if (!todo.length) return say('Nobody is waiting for an invitation.');
   if (ui.alert('Book club', 'Send an invitation to ' + todo.map(function (x) { return x[0][C.name]; }).join(', ') + '?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   if (MailApp.getRemainingDailyQuota() < todo.length) return say('Google limits how many emails you can send in a day, and there aren’t enough left. Try again tomorrow.');
-  todo.forEach(function (x) { inviteOne(x[0]); tab('People').getRange(x[1] + 2, C.invited + 1).setValue(Utilities.formatDate(new Date(), book().getSpreadsheetTimeZone(), 'MMM d')); });
+  todo.forEach(function (x) { inviteOne(x[0]); tab('People').getRange(x[1] + 2, C.invited + 1).setValue(Utilities.formatDate(new Date(), tz(), 'MMM d')); });
   return say('Sent ' + todo.length + '.');
 }
 function waitingFor(r, d) { var g = groupsOf(r).map(gid); return rows('Posts').filter(function (p) { return Number(p[1]) === d && !p[6] && p[2] !== r[C.id] && String(p[3]).split(',').some(function (x) { return g.indexOf(x) >= 0; }); }).length; }
