@@ -19,7 +19,8 @@ try:
             for w in filter(None,yes.split(',')):
                 if w not in t: print('MISSING',d,h,w); bad+=1
             for w in filter(None,no.split(',')):
-                if w in t: print('TOO EARLY',d,h,w); bad+=1
+                if w in t:
+                    i=t.index(w); print('TOO EARLY',d,h,w,'::',t[max(0,i-120):i+80].replace('\n',' / ')); bad+=1
         br.close()
 finally: srv.kill()
 print('gate problems',bad)
