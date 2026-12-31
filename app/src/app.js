@@ -85,7 +85,7 @@ const RTALK=rx([...LOOK.keys()]);
 const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
 /* the Epilogue's children have their aunts' and uncles' names, and Princess Marya has become a countess */
 const MARYAS=[336,342,343,344,345,346,347,348,349,350,351,352],
- NTH={345:['Natásha',4,10,'littlenat'],349:['Natásha',4,4,'littlenat'],352:['Nikólenka',1,1,'nikolai']};
+ NTH={345:['Natásha',4,8,'littlenat'],352:['Nikólenka',1,1,'nikolai']};
 function linkBook(root,d){
   const map=new Map(LOOK),cast=(WHODAY[d]||'').split(' ');for(const t of SAME.keys())map.set(t,whoIs(t,d));for(const k in APPX)map.set(k,APPX[k]);
   for(const [t,id] of [...map])if(P[id]&&(P[id].d>d+60||P[id].cast)&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later, or “the corporal”, who could be any corporal */
@@ -95,7 +95,7 @@ function linkBook(root,d){
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
   while(tw.nextNode())if(!tw.currentNode.parentElement.closest('button'))list.push(tw.currentNode);
   for(const n of list){const s=n.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
-    while(m=re.exec(s)){const at=m.index+m[1].length,nm=m[2];if(/Márya$/.test(nm)&&/^ [A-ZÁ][a-zé]+vna/.test(s.slice(at+nm.length)))continue;cnt[nm]=(cnt[nm]||0)+1;f.append(s.slice(last,at));const b=document.createElement('button');b.className='nm';const id=nth&&nm===nth[0]&&cnt[nm]>=nth[1]&&cnt[nm]<=nth[2]?nth[3]:map.get(nm);
+    while(m=re.exec(s)){const at=m.index+m[1].length,nm=m[2];if(/Márya$/.test(nm)&&/^ \p{Lu}\p{L}+vna/u.test(s.slice(at+nm.length)))continue;cnt[nm]=(cnt[nm]||0)+1;f.append(s.slice(last,at));const b=document.createElement('button');b.className='nm';const id=nth&&nm===nth[0]&&cnt[nm]>=nth[1]&&cnt[nm]<=nth[2]?nth[3]:map.get(nm);
       if(id){b.dataset.a='person';b.dataset.id=id}else{b.dataset.a='peek';b.dataset.id=REAL.get(nm)}
       const key=id||REAL.get(nm);if(!seen.has(key)){seen.add(key);b.classList.add('first')}b.textContent=nm;f.append(b);last=at+nm.length}
     f.append(s.slice(last));n.replaceWith(f)}
@@ -297,7 +297,7 @@ function threadView(){
   if(!cur)return head+paper(list);
   const seen=Math.max(top(),0),who=Object.values(GROUP).flatMap(G=>Object.entries(G.th).filter(z=>z[1]===S.thread&&WHO[z[0]]).map(z=>WHO[z[0]].n)).filter((x,i,a)=>a.indexOf(x)===i);
   const notes=Object.keys(cur.n).map(Number).filter(d=>d<=seen),own=S.lines.slice().sort((a,b)=>a.d-b.d),days=[...new Set(notes.concat(own.map(l=>l.d)))].sort((a,b)=>a-b);
-  const nexti=CHECK.findIndex((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime()),ci=nexti<0?CHECK.length-1:nexti,past=CHECK.map((c,i)=>[c.split(' ')[0],i<ci&&S.checks[i]]).filter(z=>z[1]);
+  const nexti=CHECK.findIndex((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime()),ci=nexti<0?CHECK.length-1:nexti,past=CHECK.map((c,i)=>[c.slice(0,3),i<ci&&S.checks[i]]).filter(z=>z[1]);
   return head+paper(`<div class="stack-s col"><h2>So far</h2>${days.length?`<ul class="sofar">${days.map(d=>`<li><a href="#day-${d}" class="link" style="padding:.1rem 0">Day ${d}</a><span>${notes.includes(d)?T(cur.n[d]):''}${own.filter(l=>l.d===d).map(l=>`<span class="quote" style="display:block;margin-top:.35rem">${linkTalk(l.x)}</span>`).join('')}</span></li>`).join('')}</ul>`:'<p>Your first note turns up when you’ve read a chapter it appears in.</p>'}<button class="btn" data-a="addline" data-d="${Math.min(Math.max(seen,1),S.day)}">Add a line of your own</button></div>`,
     `<div class="stack col"><h2>Check-in, ${CHECK[ci]}</h2><p>${ci>10?'Look back over the year. What changed, them or you?':'Look back over the month. What do you see in this thread now that you didn’t on the first day?'}</p><label class="vh" for="chk">Your check-in</label><textarea id="chk" data-i="${ci}" placeholder="You can start early and come back.">${esc(S.checks[ci]||'')}</textarea>${who.length?`<p class="note">${who.join(' and ')} ${who.length>1?'are':'is'} following this one too.</p>`:''}${pastChecks(past)}</div>`,list);
 }
@@ -316,7 +316,7 @@ function lastDay(){
   const L=S.letter,txt=L?L.x:SAMPLE_LETTER,mine=S.mine.slice().sort((a,b)=>a.d-b.d||(LIVE?a.ts-b.ts:a.id-b.id)),left=due().length;
   const list=(a,f)=>`<ul class="sofar">${a.map(f).join('')}</ul>`,said=m=>`<li><span>Day ${m.d}</span><span>${linkTalk(m.x)}<br><span class="note">${m.g[0]==='me'?'Private note':m.g.filter(g=>GROUP[g]).map(g=>GROUP[g].n).join(' and ')}</span></span></li>`;
   const month=m=>fmt(Math.min(m.d,365),{month:'long'}),wrote=!mine.length?'<p>You kept it all to yourself. That’s allowed.</p>':mine.length<16?list(mine,said):`<div>${[...new Set(mine.map(month))].map(n=>[n,mine.filter(m=>month(m)===n)]).map(([n,a])=>`<details class="clan"><summary>${n} <span>${a.length}</span></summary>${list(a,said)}</details>`).join('')}</div>`;
-  const kept=S.lines.slice().sort((a,b)=>a.d-b.d),checks=CHECK.map((c,i)=>[c.split(' ')[0],i<11&&S.checks[i]]).filter(z=>z[1]);
+  const kept=S.lines.slice().sort((a,b)=>a.d-b.d),checks=CHECK.map((c,i)=>[c.slice(0,3),i<11&&S.checks[i]]).filter(z=>z[1]);
   return `<section class="wall v5">${bar(long(365))}<div class="hero2">${wallrow(['wanderer'],1)}<div class="wrap head"><div class="num w3">365</div><div class="txt"><h1>${left?'The last day of the year':'You read War and Peace'}</h1><p class="sub">No chapter today.</p></div></div></div></section>`+paper(
   left?`<div class="stack col">${catchUp(false)}<p class="note">There isn’t a deadline. It’ll all still be here in January.</p></div>`:'',
   LIVE&&!L?'':`<div class="stack col"><h2>A letter for you</h2>${S.opened?`<div class="desk"><div class="letterpaper in"><p class="txt">${esc(txt)}</p></div></div>${L?'':'<p class="note">This is a sample. Go to the first day in the demo strip above, write your own, and it will be here.</p>'}`:`<p>You wrote it ${LIVE?'at the start':'on January 1'} and sealed it.</p>${envelope('','Open December 31, 2027')}<div class="btns" style="justify-content:center"><button class="btn go" data-a="open">Open it</button></div>`}</div>`,
