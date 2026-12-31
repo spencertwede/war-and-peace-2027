@@ -72,3 +72,17 @@ Holy Alliance 1815; Photius (Spassky, 1792–1838) and Arakcheev; Fichte; Chatea
 - **Bistro** (rbth.com/history/330820): not Russian; word not found till the end of the 19th century.
 - **Russell's chicken** (SE The Problems of Philosophy, ch. 6): "The man who has fed the chicken every day throughout its life at last wrings its neck instead, showing that more refined views as to the uniformity of nature would have been useful to the chicken."
 - Rousseau, Confessions, book 1 (Gutenberg 3901): reading Plutarch at about seven; held his hand over a hot chafing dish at table to show what Scaevola did.
+- Fermi and Groves (dabacon.org/pontiff/?p=853, from cond-mat/0305150): a great general wins five battles in a row; about three in a hundred; 1/32; "Mathematical probability, not genius."
+- Earth's orbit: 584 million miles (940 million km) a year, 67,100 mph (space.com/33527-how-fast-is-earth-moving.html).
+- Alz.org repetition page: "Give the person the answer that he or she is looking for, even if you have to repeat it several times." "Don't argue or try to use logic."
+- Semyonovsky mutiny: gw2ru.com/history/250090. Tatarinova: azbyka.ru S. V. Bulgakov 74.
+- Stowe: mrlincolnswhitehouse.org (met Lincoln 1862; words come from her son's and grandson's biography; "no contemporary evidence"). What Is Art? ch. 16 lists Uncle Tom's Cabin among the highest art.
+- Rousseau's five children, 1746–1752, to the foundling home: en.wikipedia.org/wiki/Thérèse_Levasseur.
+- "A Visit from St. Nicholas", Troy Sentinel, Dec 23, 1823, "dressed all in fur, from his head to his foot", "looked like a peddler": blogs.loc.gov/loc/2020/12/a-visit-from-santa-who-you-might-not-recognize/
+- Libet 1983 / Schurger 2012: pmc.ncbi.nlm.nih.gov/articles/PMC11224596.
+- Hume, Of the Original Contract (1748), the man carried on board while asleep: davidhume.org/texts/empl2/oc
+- **Dates**: v12 printed variants: the 1869 edition says "In the fall of 1813" (Maude: "winter") and "in four years"; the 1873 edition changed them to "the fall of 1814" and "three years", because Nikolai's in Paris (March 1814) when his father dies.
+- The diary of Sept 12, 1862 calls himself Dublitsky, the plain middle-aged suitor in Sofia's own story (v83_001 note).
+## Plan
+Pages: madly lastpage sevenyears semyonov ram snakes turneddown betsy kuzmich hisfather realmarya moved kuzma toinette whoswho dearcount crossedout rousseausown furcoat nobodycorrects twostockings whirling society behavior chimney thescar argument uncletom engine asleeponboard herd cone justprinted christmas1914 liftyourhand fourseven schopenhauer somebodytried cutit orbit afterward whatnext. Lectures: 49 Three in a hundred (Fermi); 50 Where did she go?; 51 You may turn the page; 52 The fourteenth of December. People: andrusha littlenat mitya babypetya lisab annamak milka princefyodor.
+Walls: 335 blausee 336 summerday 337 kalmezee 338 shepsheep 339 goldthrone 340 bollongier 341 wigmore 342 againstsky (after: basin) 343 ploughman 344 cactus 345 firecircle 346 fourchildren 347 nystreet 348 stringpearls 349 cricket 350 horatii 351 childrenstudy 352 skagen 353 titan 354 edrobinson 355 pleuer 356 esther 357 roping 358 blackcountry 359 adoration 360 adameve 361 bostoncommon 362 climber 363 seineseurat 364 odda.

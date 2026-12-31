@@ -83,15 +83,20 @@ const rx=keys=>new RegExp('(^|[^\\p{L}’])('+keys.slice().sort((a,b)=>b.length-
 const whoIs=(t,d)=>{const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
 const RTALK=rx([...LOOK.keys()]);
 const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
+/* the Epilogue's children have their aunts' and uncles' names, and Princess Marya has become a countess */
+const MARYAS=[336,342,343,344,345,346,347,348,349,350,351,352],
+ FIX={349:{},348:{'Nikólenka Bolkónski':'littlen','Nikólenka':'littlen'},350:{'Nikólenka Bolkónski':'littlen','Nikólenka':'littlen'},351:{'Nikólenka':'littlen'},352:{'Nikólenka Bolkónski':'littlen','Nikólenka':'littlen','Mítenka':'mitya'}},
+ NTH={345:['Natásha',4,10,'littlenat'],349:['Natásha',4,4,'littlenat'],352:['Nikólenka',1,1,'nikolai']};
 function linkBook(root,d){
   const map=new Map(LOOK),cast=(WHODAY[d]||'').split(' ');for(const t of SAME.keys())map.set(t,whoIs(t,d));for(const k in APPX)map.set(k,APPX[k]);
   for(const [t,id] of [...map])if(P[id]&&(P[id].d>d+60||P[id].cast)&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later, or “the corporal”, who could be any corporal */
   if([4,8].includes(d))map.set('Bolkónski','andrey');if(d===9){map.set('Kurágin','anatole');map.set('Anatole Kurágin','anatole')}
   map.delete('the bear');map.delete('The bear');if(d===298)map.delete('Karp');  /* a different Karp */
+  if(MARYAS.includes(d)){map.set('Márya','marya');map.set('Countess Márya','marya');if(d===345){map.set('Másha','marya');map.set('Marie','marya')}}for(const k in FIX[d]||{})map.set(k,FIX[d][k]);const nth=NTH[d],cnt={};
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
   while(tw.nextNode())if(!tw.currentNode.parentElement.closest('button'))list.push(tw.currentNode);
   for(const n of list){const s=n.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
-    while(m=re.exec(s)){const at=m.index+m[1].length,nm=m[2];f.append(s.slice(last,at));const b=document.createElement('button');b.className='nm';const id=map.get(nm);
+    while(m=re.exec(s)){const at=m.index+m[1].length,nm=m[2];if(/Márya$/.test(nm)&&/^ [A-ZÁ][a-zé]+vna/.test(s.slice(at+nm.length)))continue;cnt[nm]=(cnt[nm]||0)+1;f.append(s.slice(last,at));const b=document.createElement('button');b.className='nm';const id=nth&&nm===nth[0]&&cnt[nm]>=nth[1]&&cnt[nm]<=nth[2]?nth[3]:map.get(nm);
       if(id){b.dataset.a='person';b.dataset.id=id}else{b.dataset.a='peek';b.dataset.id=REAL.get(nm)}
       const key=id||REAL.get(nm);if(!seen.has(key)){seen.add(key);b.classList.add('first')}b.textContent=nm;f.append(b);last=at+nm.length}
     f.append(s.slice(last));n.replaceWith(f)}
@@ -232,13 +237,13 @@ function talkView(){
 let QS='',back=7;
 function exploreView(){
   const seen=Math.max(top(),0),ids=Object.keys(P).filter(id=>id!=='aunt'),met=ids.filter(id=>P[id].d<=Math.max(seen,1)&&(P[id].d<=seen||S.day>=1&&P[id].d<=seen));
-  const pages=Object.keys(PG).filter(k=>PG[k].d<=S.day&&PG[k].k!=='people'||(k==='dolokhovs'&&seen>=9)),lecs=LEC.filter(l=>l.at<=S.day);
+  const pages=Object.keys(PG).filter(k=>PG[k].d<=Math.max(seen,1)),lecs=LEC.filter(l=>l.at<=Math.min(S.day,seen+1));
   const qs=bare(QS.trim().toLowerCase());
   const hitP=id=>{const p=P[id];return [...now(id).n,...(p.f||[]),...p.al.map(a=>a[0]),p.ru].some(x=>x&&bare(x.toLowerCase()).includes(qs)||x&&x.toLowerCase().includes(QS.trim().toLowerCase()))},hitG=k=>bare((T(PG[k].t,1)+' '+T(PG[k].s,1)).toLowerCase()).includes(qs);
   const pp=qs?met.filter(hitP):met,gg=qs?pages.filter(hitG):pages,ll=qs?lecs.filter(l=>bare((l.t+l.s).toLowerCase()).includes(qs)):lecs;
   const by=k=>gg.filter(x=>PG[x].k===k);
   const fold=(h,a,f)=>{const n=!qs&&a.length>6?4:a.length,z=n<a.length?a.slice().reverse():a;return a.length?`<div class="stack-s"><h2>${h}</h2><div class="rows pair">${z.slice(0,n).map(f).join('')}</div>${n<a.length?`<details class="clan"><summary>All ${a.length}, from the start</summary><div class="rows pair">${a.map(f).join('')}</div></details>`:''}</div>`:''};
-  const sec=(k)=>fold(KIND[k],by(k).sort((x,y)=>PG[x].d-PG[y].d),row);
+  const sec=(k)=>fold(k==='people'?'Real people':KIND[k],by(k).sort((x,y)=>PG[x].d-PG[y].d),row);
   const tile=id=>`<button data-a="person" data-id="${id}">${obj(id,P[id].ic==='frame')}${esc(cap(nameOf(id,1)))}</button>`,grid=a=>`<div class="grid">${a.map(tile).join('')}</div>`;
   const late=[...new Set([4,3,2,1,0].flatMap(i=>(WHODAY[seen-i]||'').split(' ')).reverse())].filter(id=>pp.includes(id)).slice(0,9),left=new Set(pp);
   const clans=[...CLAN.map(([h,s])=>[h,s.split(' ').filter(id=>left.delete(id))]),['Everyone else',[]]];clans[clans.length-1][1]=[...left];
@@ -321,12 +326,12 @@ function pageView(k){
   const p=PG[k];if(!p)return dayView(S.day,1);
   return `<section class="wall v${volOf(S.day)}">${bar(`${KIND[p.k]}, ${pgMin(k)} min`)}<div class="wrap" style="padding-block:.6rem 1.4rem"><div class="col"><div class="stack-s"><h1 class="big">${T(p.t,1)}</h1><p class="lead">${T(p.s,1)}</p></div></div></div>${SHOW[k]?wallrow(SHOW[k],1)+'<div style="height:1.6rem"></div>':''}</section>`+
   paper(`<div class="prose">${p.b.filter(s=>!s[2]||s[2]<=top()).map(s=>`<section>${s[0]?`<h2>${T(s[0],1)}</h2>`:''}${T(upTo(s[1]))}</section>`).join('')}</div>`,
-  `<div class="two"><div class="prose src stack-s"><h2>Where this comes from</h2><ul>${p.src.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul></div><div class="stack-s"><h2>Nearby</h2><div class="rows">${p.x.filter(x=>PG[x]&&(PG[x].d<=S.day)).map(row).join('')}</div></div></div>`);
+  `<div class="two"><div class="prose src stack-s"><h2>Where this comes from</h2><ul>${p.src.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul></div><div class="stack-s"><h2>Nearby</h2><div class="rows">${p.x.filter(x=>PG[x]&&PG[x].d<=Math.max(top(),1)).map(row).join('')}</div></div></div>`);
 }
 function lecView(id){
   const l=LEC.find(z=>z.id===id);if(!l)return dayView(S.day,1);
   return `<section class="wall v${volOf(l.at)}">${bar(`Sunday, ${l.date}`)}<div class="wrap" style="padding-block:.6rem 1.4rem"><div class="stack-s col"><p>Sunday lecture, ${lecMin(l)} min</p><h1 class="big">${T(l.t,1)}</h1><p class="lead">${T(l.s,1)}</p></div></div>${wallrow(SHOW[id]||[l.pic],1)}<div style="height:1.6rem"></div></section>`+
-  paper(`<div class="prose lead">${l.b.map(s=>`<section>${s[0]?`<h2>${T(s[0],1)}</h2>`:''}${T(s[1])}</section>`).join('')}</div>`,`<div class="stack col"><h2>Take this to your groups</h2><p class="q">${T(l.ask)}</p><button class="btn go" data-a="goday" data-d="${Math.min(l.at,S.day)}">Go to Day ${l.at}</button></div>`,`<div class="stack-s col"><h2>Go further</h2><div class="rows">${l.x.filter(x=>PG[x]&&PG[x].d<=S.day).map(row).join('')}</div>${l.src?`<div class="prose src"><h2 style="margin-top:1.4rem">Where this comes from</h2><ul>${l.src.map(z=>`<li><a href="${esc(z[1])}" target="_blank" rel="noopener">${z[0]}</a></li>`).join('')}</ul></div>`:''}</div>`);
+  paper(`<div class="prose lead">${l.b.map(s=>`<section>${s[0]?`<h2>${T(s[0],1)}</h2>`:''}${T(s[1])}</section>`).join('')}</div>`,`<div class="stack col"><h2>Take this to your groups</h2><p class="q">${T(l.ask)}</p><button class="btn go" data-a="goday" data-d="${Math.min(l.at,S.day)}">Go to Day ${l.at}</button></div>`,`<div class="stack-s col"><h2>Go further</h2><div class="rows">${l.x.filter(x=>PG[x]&&PG[x].d<=Math.max(top(),1)).map(row).join('')}</div>${l.src?`<div class="prose src"><h2 style="margin-top:1.4rem">Where this comes from</h2><ul>${l.src.map(z=>`<li><a href="${esc(z[1])}" target="_blank" rel="noopener">${z[0]}</a></li>`).join('')}</ul></div>`:''}</div>`);
 }
 function personView(id){
   const p=P[id];if(!p)return exploreShell();
@@ -335,7 +340,7 @@ function personView(id){
   return `<section class="wall v${volOf(S.day)}">${bar('People')}<div class="wrap" style="padding-block:.6rem 1.9rem"><div style="display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1.3rem;align-items:center"><div style="--ibg:var(--wall)">${icon(p.ic)}</div><div class="stack-s"><h1 class="big">${esc(cap(fullOf(id)))}</h1><p>${T(roOf(id,top()),1)}</p></div></div>${p.ob?`<p class="tomb">${T(p.ob,1)}</p>`:''}</div>${FACE[id]?wallrow(FACE[id],1)+'<div style="height:1.6rem"></div>':''}</section>`+paper(
     `<div class="two"><div class="stack-s"><h2>What you know so far</h2>${so.length?`<ul class="sofar">${so.map(s=>`<li><a class="link" style="padding:.1rem 0" href="#day-${s[0]}">Day ${s[0]}</a><span>${T(s[1])}</span></li>`).join('')}</ul>`:'<p>You haven’t met yet.</p>'}${p.re?`<p style="margin-top:1rem">${p.re}</p>${p.src?`<p class="note">Source: ${p.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p>`:''}`:''}</div><div class="stack-l">${tiesBlock(id)}</div></div>`,
     `<div class="stack-s col"><h2>${p.thing?'In other editions':'The same person, everywhere'}</h2>${p.say?`<p>Say it: ${p.say}</p>`:''}${forms}${p.ru?`<p class="note">In Russian: <span lang="ru">${p.ru}</span></p>`:''}</div>`,
-    id==='dolokhov'&&top()>=9?`<div class="col rows">${row('dolokhovs')}</div>`:(p.rows||[]).some(x=>PG[x]&&PG[x].d<=S.day)?`<div class="stack-s col"><h2>Go further</h2><div class="rows">${p.rows.filter(x=>PG[x]&&PG[x].d<=S.day).map(row).join('')}</div></div>`:'',THREAD[id]&&S.thread!==id?`<div class="stack-s col"><h2>Follow ${T('{'+id+'}',1)} all year</h2><button class="btn" data-a="thread" data-t="${id}">Make this my thread</button></div>`:'');
+    id==='dolokhov'&&top()>=9?`<div class="col rows">${row('dolokhovs')}</div>`:(p.rows||[]).some(x=>PG[x]&&PG[x].d<=Math.max(top(),1))?`<div class="stack-s col"><h2>Go further</h2><div class="rows">${p.rows.filter(x=>PG[x]&&PG[x].d<=Math.max(top(),1)).map(row).join('')}</div></div>`:'',THREAD[id]&&S.thread!==id?`<div class="stack-s col"><h2>Follow ${T('{'+id+'}',1)} all year</h2><button class="btn" data-a="thread" data-t="${id}">Make this my thread</button></div>`:'');
 }
 function namesTable(id){
   const p={al:P[id].al,...now(id)},m=new Map();EDK.forEach((e,i)=>{const n=(p.f&&p.f[i])||null;if(!n)return;const k=n;(m.get(k)||m.set(k,[]).get(k)).push(e)});
@@ -343,7 +348,7 @@ function namesTable(id){
   const rows=[...m].map(([n,es])=>`<tr><td>${esc(n)}</td><td>${es.map(e=>ED[e].s+(e===S.ed?' (yours)':'')).join(', ')}</td></tr>`).join('');
   return `<table class="nt">${rows}${p.al.map(a=>`<tr><td>${esc(a[0])}</td><td>${cap(T(a[1],1))}</td></tr>`).join('')}</table>`;
 }
-const tiesBlock=id=>P[id].ti.length?`<div class="stack-s"><h2 style="font-size:1.1875rem">Connected to</h2><div class="ties">${P[id].ti.filter(t=>P[t[0]].d<=Math.max(top(),S.day)).map(t=>`<button data-a="person" data-id="${t[0]}">${obj(t[0],P[t[0]].ic==='frame')}<span class="lab"><b>${esc(cap(nameOf(t[0],1)))}</b><span>${t[1]}</span></span></button>`).join('')}</div></div>`:'';
+const tiesBlock=id=>P[id].ti.length?`<div class="stack-s"><h2 style="font-size:1.1875rem">Connected to</h2><div class="ties">${P[id].ti.filter(t=>P[t[0]].d<=Math.max(top(),1)).map(t=>`<button data-a="person" data-id="${t[0]}">${obj(t[0],P[t[0]].ic==='frame')}<span class="lab"><b>${esc(cap(nameOf(t[0],1)))}</b><span>${t[1]}</span></span></button>`).join('')}</div></div>`:'';
 
 /* ---------- reader ---------- */
 let RD=0,rdTop=0;
