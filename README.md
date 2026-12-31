@@ -16,9 +16,22 @@ The `main` branch is the live page. This branch is what it's built from.
 
 ## What's written
 
-- `app/src/days.js`: January 1 to 10. `january.js`: January 11 to 31. `february.js`: February 1 to 28. `march.js`: March 1 to 31. Each month's file holds its people, threads, pictures, deep dives and lectures.
-- To add a month, write `april.js` in the same shape and add it to the lists in `site.py`, `build.py` and `quotes.py`.
-- April 1 onward still needs, for each day: a title `t`, a line before reading `b`, a note after `a`, a question `q`, a recap `r`, and links `g`; then thread notes, `WHODAY`, new people in `P`, a wall of pictures, and a lecture for each Sunday.
+The whole year: 364 days, 52 lectures, 262 deep dives, 183 people, 621 pictures, and a page for December 31.
+
+- `app/src/days.js` is January 1 to 10, `january.js` is January 11 to 31, and then there's one file for each month. Each holds its own people, threads, pictures, deep dives and lectures.
+- `roles.js` is the one-line description of each main character, which changes as the days are read. It has to come after the months.
+- `app.js` holds the page itself. `lastDay()` is December 31. `linkBook()` decides whose name is whose in the chapter text, including the Epilogue's children, who have their aunts' and uncles' names.
+- `notes/` has the research for each month from July on, with sources. `notes/parts/` has the last months in pieces.
+
+## Checks
+
+- `node live/year.js`: gaps, broken links, repeated pictures and wrong dates, across the whole year. It takes a second.
+- `python3 live/month.py 335 364`: opens every day of a month on a phone-sized screen.
+- `python3 live/lastday.py`: December 31, for somebody who's finished and somebody who's behind.
+- `python3 live/gate.py "337|page-sevenyears|Holy Alliance|Elba"`: on that day the page must show the first words, and mustn't show the second.
+- `python3 live/names.py "352:Nikól"`: whose name is whose in a chapter.
+- `python3 live/wrap.py 390`: no line may start with a comma that belongs to a name. `python3 live/sametext.py`: linking the names mustn't lose a character of the text.
+- `node live/proof.js days|pages|lec|people 335 364`: everything for those days as plain text, for proofreading.
 
 ## House rules
 
@@ -27,22 +40,9 @@ The `main` branch is the live page. This branch is what it's built from.
 - Quotations must match the Maude text in `text/` exactly. Names go in as `{id}` so they follow each reader's edition.
 - Plain, short, warm. No homework.
 
-## Pictures waiting for their day (all in `img/out`, from Wikimedia Commons)
-
-| File | What it is | When |
-|---|---|---|
-| pasternak_ball | Leonid Pasternak, Natasha's first ball, 1893 | Volume 2, Part 3 |
-| kivshenko_hunt | Aleksey Kivshenko, the Rostovs hunting at Otradnoe, 1893 | Volume 2, Part 4 |
-| karazin_sleighs | Nikolay Karazin, the sleigh ride to the Melyukovs, 1893 | Volume 2, Part 4 |
-| pasternak_napoleon | Leonid Pasternak, Napoleon and Lavrushka, 1893 | Volume 3, Part 2 |
-| kivshenko_rostopchin | Aleksey Kivshenko, Rostopchin and Vereshchagin, 1893 | Volume 3, Part 3 |
-| pasternak_mytishchi | Leonid Pasternak, Natasha and Prince Andrei at Mytishchi, 1893 | Volume 3, Part 3 |
-| pasternak_moscow | Leonid Pasternak, the shooting of the arsonists, 1893 | Volume 4, Part 1 |
-| karazin_petya | Nikolay Karazin, 1893 | Volume 4, Part 3. Don't name it before then |
-
 ## Finding pictures and sources
 
-- `tools/finder.py queries.txt 6` searches Wikimedia Commons from GitHub's side, split over several short jobs. Lines can start with `wd:` (look a painting up on Wikidata, best for famous ones), `cat:` (everything in a category), `all:` (every result) or `of:` (a file's categories). `tools/finder.py titles.txt 6 fetch` downloads exact file names into `look/pics`. `show.py` prints results and `sheet.py` makes a contact sheet. Look at every picture before using it.
+- `python3 dlt.py key="painting title"` fetches a painting from Standard Ebooks’ covers. `node live/picsused.js "painter|title"` says whether it’s been used.
 - `tools/prep_pics.py` crops and shrinks pictures into `img/out`.
 - `WALL` pictures show before the chapter is read. `AFTER` pictures wait until it has been.
 - Portraits of real people also come from the Tolstoy Museum's set, at `tolstoydigital/TEI`, `images/illustrations/{id}.png`. It doesn't name the painters. Match them on Wikidata, or the label says the artist isn't confirmed.

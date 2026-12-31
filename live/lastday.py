@@ -36,7 +36,8 @@ try:
         for h in ('plan','you','thread','explore','lecture-52','page-afterward','page-whatnext','page-orbit','who-pierre','who-natasha','read-364','day-364','day-365','talk','today'):
             a.evaluate(f"location.hash='{h}'"); a.wait_for_timeout(250); t=a.inner_text('body')
             if len(t)<200 or 'undefined' in t or 'NaN' in t: ok('page '+h,False,t[:200])
-        a.evaluate("location.hash='day-364'"); a.wait_for_timeout(300); ok('December 30 points at tomorrow',"Come back tomorrow" in a.inner_text('body'))
+        a.evaluate("location.hash='day-364'"); a.wait_for_timeout(300); ok('December 30, read late, points at the last day',"There’s one more page" in a.inner_text('body'))
+        z=dev(L1,364); z.evaluate("(()=>{const S=__app.S();S.read=Array.from({length:364},(_,i)=>i+1);S.done=Object.fromEntries(S.read.map(d=>[d,'skip']));__app.go('today')})()"); z.wait_for_timeout(400); ok('December 30 points at tomorrow',"Come back tomorrow" in z.inner_text('body'))
         a.evaluate("location.hash='who-pierre'"); a.wait_for_timeout(300); t=a.inner_text('body'); ok('a long list is folded','Before that' in t and t.count('Day ')<14,t.count('Day '))
         ok('no errors',not err,err); br.close()
 finally: srv.kill()
