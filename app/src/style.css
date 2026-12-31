@@ -150,6 +150,10 @@ textarea::placeholder,input::placeholder{color:var(--ink2);opacity:1}
 .msg{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:0 .7rem;max-width:36rem}
 .av{width:2.25rem;height:2.25rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:.8125rem}
 .msg .by{font-size:.875rem;font-weight:600}.msg .by span{font-weight:400;color:var(--ink2);margin-left:.4rem}
+.nw{color:var(--accent);margin-left:.55rem}
+.dot{display:inline-block;width:.5rem;height:.5rem;margin-left:.4rem;border-radius:50%;background:var(--accent);vertical-align:.1em}
+.tabs .dot{position:absolute;margin:.15rem 0 0 .3rem}
+.newline{line-height:2}.seg+.newline{margin-top:1rem}
 .bub{background:var(--soft);padding:.6rem .85rem;border-radius:.15rem .9rem .9rem .9rem;width:fit-content;max-width:100%;overflow-wrap:anywhere}
 .msg.mine{margin-left:auto;grid-template-columns:minmax(0,1fr)}
 .msg.mine .by{text-align:right}

@@ -21,10 +21,10 @@ const words=d=>PLAN[d-1][2];
 /* ---------- state ---------- */
 const KEY=LIVE?'wp27':'war-and-peace-2027-demo';
 const MINE={1:[['family','friends'],'I’ve met nine people and can name two of them. Enjoying it anyway.','8:15 am'],3:[['friends'],'I read what really happened to the duke. Don’t do that over lunch.','1:10 pm'],4:[['family'],'She knew exactly how long he’d hold out.','8:30 am'],6:[['me'],'“The life I am leading here does not suit me.” I’ve quit jobs with less of a reason than that.','9:20 pm'],7:[['family','friends'],'I kept waiting for one of them to say what they meant.','7:44 am'],8:[['friends'],'He’s describing his own life and calling it marriage.','7:35 am'],9:[['family','friends'],'The bear had the best night of anyone.','10:05 am']};
-const fresh=()=>LIVE?{day:1,pre:0,read:[],recap:[],done:{},mine:[],rx:{},posts:{},rxon:{},me:'',owner:'',ed:'app',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'',share:[],unit:'day',extra:5,remind:true,late:[],stash:[],ready:{},who:{},groups:{},aud:null,rate:1,hear:false}:({preset:'day9',day:9,read:[],recap:[],done:{},mine:[],rx:{},ed:'briggs',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'family',share:['family','friends'],unit:'day',extra:5,remind:true,late:[],stash:[]});
+const fresh=()=>LIVE?{day:1,pre:0,read:[],recap:[],done:{},mine:[],rx:{},posts:{},rxon:{},me:'',owner:'',ed:'app',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'',share:[],unit:'day',extra:5,remind:true,late:[],stash:[],ready:{},who:{},groups:{},aud:null,rate:1,hear:false,talk:0,seen:{}}:({preset:'day9',day:9,read:[],recap:[],done:{},mine:[],rx:{},ed:'briggs',chap:25,wpm:238,fs:19,thread:null,lines:[],checks:{},letter:null,opened:false,g:'family',share:['family','friends'],unit:'day',extra:5,remind:true,late:[],stash:[]});
 let S=fresh();
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const save=()=>{keepLocal();if(LIVE)changed()};
+const save=()=>{keepLocal();keepDraft();if(LIVE)changed()};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.day)S=Object.assign(fresh(),o)}catch(e){}
 let uid=Date.now();
 const PRESET={
@@ -167,22 +167,44 @@ function msgs(g,d){
   const a=theirs(g,d).map(m=>({...m,k:clock(m.t)})),b=S.mine.filter(m=>m.d===d&&m.g.includes(g)).map(m=>({mine:1,id:m.id,x:m.x,t:m.t,g:m.g,k:m.typed?1e4+m.id/1e13:clock(m.t),r:{}})),c=S.late.filter(m=>m.d===d&&m.g===g).map(m=>({...m,k:1e4+m.id/1e13,r:m.r||{}}));
   return a.concat(b,c).sort((p,q)=>p.k-q.k);
 }
+/* a message is new if somebody else wrote it, on a day you've opened, since you'd last seen them all. S.talk is that time, and it travels with you; S.seen is only this device, until there's nothing left to see */
+const FRESH=new Set(),isNew=m=>m.x!=null&&m.t>(S.talk||0)&&!S.seen[m.id]&&!!S.done[m.d]&&!!WHO[m.w]&&m.g.some(g=>GROUP[g]);
+const news=g=>LIVE?Object.values(S.posts).filter(m=>isNew(m)&&(!g||m.g.includes(g))):[],DOT='<i class="dot"></i>';
+function dot(){const a=$('#tabs a[href="#talk"]'),n=news().length;if(a)a.innerHTML=`Talk${n?`${DOT}<span class="vh">, ${plural(n,'new message')}</span>`:''}`}
+let eye=null,settle=0;
+function watch(){
+  if(eye)eye.disconnect();const a=$$('.msg[data-n]');if(!a.length||!window.IntersectionObserver)return;
+  eye=new IntersectionObserver(z=>{let hit=false;for(const e of z)if(e.isIntersecting&&!document.hidden){const n=e.target.dataset.n;hit=true;S.seen[n]=1;FRESH.add(n);eye.unobserve(e.target)}if(hit){clearTimeout(settle);settle=setTimeout(caughtUp,500)}},{threshold:.4});
+  a.forEach(e=>eye.observe(e));
+}
+function caughtUp(){
+  const up=!needFull&&Object.keys(S.seen).length>0&&!news().length;
+  if(up){S.talk=Object.values(S.posts).reduce((n,m)=>Math.max(n,m.t||0),S.talk||0);S.seen={}}
+  dot();up?save():keepLocal();
+}
 const RX=['❤️','😂','🤔','😮'];
-function bubble(m,g,d){
+/* “New” only means something next to a message that isn't: one you've seen, or one of yours that came first */
+function bubbles(a,g,d){
+  const nw=m=>LIVE&&m.key?FRESH.has(m.key.slice(1))||isNew(S.posts[m.key.slice(1)]):false,me=Math.min(...a.filter(m=>m.mine).map(m=>m.k)),old=a.some(m=>!m.mine&&!nw(m));
+  return a.map(m=>bubble(m,g,d,nw(m)&&(old||m.k>me))).join('');
+}
+function bubble(m,g,d,nw){
   const key=m.key||(m.mine?'m'+m.id:m.i!=null?'t'+m.i:'l'+m.id),my=S.rx[key];
   const r=RX.map(e=>[e,(m.r[e]||0)+(my===e?1:0)]).filter(z=>z[1]);
   const other=m.mine&&m.g.length>1?` Also in ${m.g.filter(z=>z!==g&&GROUP[z]).map(z=>GROUP[z].n).join(', ')}`:'';
-  return `<div class="msg${m.mine?' mine':''}">${m.mine?'':av(m.w)}<div><p class="by">${m.mine?'You':WHO[m.w].n}<span>${m.t}${other}</span></p><div class="bub">${linkTalk(m.x)}</div><div class="rx">${r.map(z=>`<button class="${my===z[0]?'on':''}" data-a="rx" data-k="${key}" data-e="${z[0]}" aria-label="${z[0]} ${z[1]}">${z[0]} ${z[1]}</button>`).join('')}${m.mine?`<button data-a="edit" data-id="${m.id}">Edit</button><button data-a="del" data-id="${m.id}">Delete</button>`:`<button data-a="rxopen" data-k="${key}" aria-label="React to ${WHO[m.w].n}">React</button>`}</div></div></div>`;
+  return `<div class="msg${m.mine?' mine':''}"${LIVE&&m.key&&isNew(S.posts[m.key.slice(1)])?` data-n="${m.key.slice(1)}"`:''}>${m.mine?'':av(m.w)}<div><p class="by">${m.mine?'You':WHO[m.w].n}<span>${m.t}${other}</span>${nw?'<b class="nw">New</b>':''}</p><div class="bub">${linkTalk(m.x)}</div><div class="rx">${r.map(z=>`<button class="${my===z[0]?'on':''}" data-a="rx" data-k="${key}" data-e="${z[0]}" aria-label="${z[0]} ${z[1]}">${z[0]} ${z[1]}</button>`).join('')}${m.mine?`<button data-a="edit" data-id="${m.id}">Edit</button><button data-a="del" data-id="${m.id}">Delete</button>`:`<button data-a="rxopen" data-k="${key}" aria-label="React to ${WHO[m.w].n}">React</button>`}</div></div></div>`;
 }
-const seg=(d)=>GK().length<2?'':`<div class="seg" role="tablist" aria-label="Group">${Object.keys(GROUP).map(g=>`<button role="tab" aria-selected="${S.g===g}" data-a="group" data-g="${g}">${GROUP[g].n}${d?` ${msgs(g,d).length||''}`:''}</button>`).join('')}</div>`;
+const seg=(d)=>GK().length<2?'':`<div class="seg" role="tablist" aria-label="Group">${Object.keys(GROUP).map(g=>`<button role="tab" aria-selected="${S.g===g}" data-a="group" data-g="${g}">${GROUP[g].n}${d?` ${msgs(g,d).length||''}`:g!==S.g&&news(g).length?DOT:''}</button>`).join('')}</div>`;
 function convo(d){
   const g=S.g,a=msgs(g,d),notes=S.mine.filter(m=>m.d===d&&m.g[0]==='me');
-  return `<div class="stack-l"><div class="stack"><div class="btns" style="justify-content:space-between"><h2>Conversation</h2>${seg(d)}</div>
-    <div class="msgs" id="msgs">${a.length?a.map(m=>bubble(m,g,d)).join(''):`<p class="note">Nobody in ${GROUP[g].n} has written about Day ${d} yet. You can go first.</p>`}<p class="typing" id="typing" hidden></p></div>
+  return `<div class="stack-l" id="conv"><div class="stack"><div class="btns" style="justify-content:space-between"><h2>Conversation</h2>${seg(d)}</div>
+    <div class="msgs" id="msgs">${a.length?bubbles(a,g,d):`<p class="note">Nobody in ${GROUP[g].n} has written about Day ${d} yet. You can go first.</p>`}<p class="typing" id="typing" hidden></p></div>
     <form class="say" data-a="say" data-d="${d}"><label class="vh" for="say">Message ${GROUP[g].n}</label><input id="say" autocomplete="off" placeholder="Message ${GROUP[g].n}"><button class="btn go">Send</button></form></div>
     ${notes.length?`<div class="stack-s"><h3>Your private notes</h3>${notes.map(m=>`<p class="quote">${linkTalk(m.x)}</p>`).join('')}</div>`:''}</div>`;
 }
-const DRAFT={};
+/* an answer or a letter you haven’t finished is still there if the phone reloads the page */
+const DRAFT=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'-draft')||'{}')||{}}catch(e){return {}}})();
+function keepDraft(){try{localStorage.setItem(KEY+'-draft',JSON.stringify(DRAFT))}catch(e){}}
 function ask(d){
   const q=d>N?LASTQ:DAY[d]&&DAY[d].q,dr=DRAFT[d]||'';
   const n=g=>theirs(g,d).length;
@@ -238,11 +260,13 @@ function talkView(){
   for(let d=hi;d>=lo;d--){
     const n=msgs(g,d).length,been=d>N||isRead(d),open=been&&S.done[d];
     h+=`<section class="paper"><div class="wrap"><div class="stack col"><div class="btns" style="justify-content:space-between;flex-wrap:nowrap;align-items:baseline"><h2><a href="#day-${d}" style="color:inherit;text-decoration:none">Day ${d}${DAY[d]?`. ${T(DAY[d].t,1)}`:d>N?'. No chapter today':''}</a></h2><span class="note" style="white-space:nowrap">${mini(d)}</span></div>
-      ${open?`<div class="msgs">${msgs(g,d).map(m=>bubble(m,g,d)).join('')||'<p class="note">Nothing here yet.</p>'}</div><form class="say" data-a="say" data-d="${d}"><label class="vh" for="say${d}">Message ${G.n} about Day ${d}</label><input id="say${d}" autocomplete="off" placeholder="Message ${G.n}"><button class="btn go">Send</button></form>`:`<div class="locked"><span class="faces">${G.m.slice(0,3).map(av).join('')}</span><span>${LIVE&&!theirs(g,d).length?`Nobody has written yet. ${been?'Post or skip':'Read the chapter'} to join in.`:`${plural(LIVE?theirs(g,d).length:n,'message')}. ${been?'Post or skip':'Read the chapter'} to open ${(LIVE?theirs(g,d).length:n)===1?'it':'them'}.`}</span></div><div class="btns"><button class="btn" data-a="goday" data-d="${d}">Go to Day ${d}</button></div>`}</div></div></section>`}
+      ${open?`<div class="msgs">${bubbles(msgs(g,d),g,d)||'<p class="note">Nothing here yet.</p>'}</div><form class="say" data-a="say" data-d="${d}"><label class="vh" for="say${d}">Message ${G.n} about Day ${d}</label><input id="say${d}" autocomplete="off" placeholder="Message ${G.n}"><button class="btn go">Send</button></form>`:`<div class="locked"><span class="faces">${G.m.slice(0,3).map(av).join('')}</span><span>${LIVE&&!theirs(g,d).length?`Nobody has written yet. ${been?'Post or skip':'Read the chapter'} to join in.`:`${plural(LIVE?theirs(g,d).length:n,'message')}. ${been?'Post or skip':'Read the chapter'} to open ${(LIVE?theirs(g,d).length:n)===1?'it':'them'}.`}</span></div><div class="btns"><button class="btn" data-a="goday" data-d="${d}">Go to Day ${d}</button></div>`}</div></div></section>`}
   if(lo>1)h+=`<section class="paper"><div class="wrap"><button class="btn" data-a="older">Show earlier days</button></div></section>`;
   const rd=Math.min(G.m.length,theirs(g,hi).reduce((s,m)=>s.add(m.w),new Set).size);
-  return `<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><div class="stack-s"><h1 class="big">${G.n}</h1><p>${G.m.length?`${G.m.map(w=>WHO[w].n).join(', ')} and you. ${rd?`${rd} of ${G.m.length} ${rd===1?'has':'have'} written today.`:'Nobody else has written today yet.'}`:'Just you so far.'}</p></div></div></section>${paper(seg())}${h}`;
+  return `<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><div class="stack-s"><h1 class="big">${G.n}</h1><p>${G.m.length?`${G.m.map(w=>WHO[w].n).join(', ')} and you. ${rd?`${rd} of ${G.m.length} ${rd===1?'has':'have'} written today.`:'Nobody else has written today yet.'}`:'Just you so far.'}</p></div></div></section>${paper(seg()+newLine(g))}${h}`;
 }
+/* where the new ones are: they can be on a day that's a long way down the page */
+function newLine(g){const a=[...new Set(news(g).map(m=>m.d))].sort((x,y)=>y-x);return a.length?`<p class="newline">New since you last looked: ${a.slice(0,5).map(d=>`<button class="link" data-a="newday" data-d="${d}">Day ${d}</button>`).join(', ')}${a.length>5?`, and ${plural(a.length-5,'more day')}`:''}</p>`:''}
 let QS='',back=7;
 function exploreView(){
   const seen=Math.max(top(),0),ids=Object.keys(P).filter(id=>id!=='aunt'),met=ids.filter(id=>P[id].d<=Math.max(seen,1)&&(P[id].d<=seen||S.day>=1&&P[id].d<=seen));
@@ -461,7 +485,7 @@ const toDay=(d,to)=>{land=to||'';const h=d===S.day?'today':'day-'+d;if(hNow()===
 let was='';
 function render(keep){
   if(LIVE&&gone){linkView(1);return}
-  const h=hNow(),y=scrollY,same=keep||was===h,had=was===h?folds():null,m=h.match(/^(day|read)-(\d+)$/),app=$('#app');closeSheet(1);const pk=$('.pick');pk&&pk.remove();
+  const h=hNow(),y=scrollY,same=keep||was===h;if(!same)FRESH.clear();const had=was===h?folds():null,m=h.match(/^(day|read)-(\d+)$/),app=$('#app');closeSheet(1);const pk=$('.pick');pk&&pk.remove();
   let v,tab='today',cls='v'+volOf(S.day);
   if(m&&+m[2]>=1&&+m[2]<=N){if(m[1]==='read'){v=readerView(+m[2])}else v=dayView(+m[2],+m[2]===S.day);cls='v'+volOf(+m[2])}
   else if(h==='talk'){v=talkView();tab='talk'}else if(h==='explore'){v=exploreShell();tab='explore'}else if(h==='plan'){v=planView();tab='plan'}
@@ -477,7 +501,7 @@ function render(keep){
   const p=NAV.l[NAV.n]||{},to=land&&$('#'+land);land='';if(had)unfold(had);
   if(to){const box=to.tagName==='TEXTAREA';scrollTo(0,Math.max(0,to.getBoundingClientRect().top+scrollY-(box?innerHeight*.3:60)));if(box)to.focus({preventScroll:true})}
   else if(same)scrollTo(0,y);else if(p.y!=null){unfold(p);scrollTo(0,p.y)}else if(!(rd&&resume(+m[2])))scrollTo(0,0);
-  was=m&&m[1]==='read'&&!rd?'':h;if(LIVE)paint();
+  was=m&&m[1]==='read'&&!rd?'':h;if(LIVE){paint();dot();watch()}
 }
 addEventListener('hashchange',()=>{if(Date.now()-ttAt>700)noToast();leaving();arrive();render()});addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});
 
@@ -508,7 +532,7 @@ const A={
   edit:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id);sheet(`<div class="top"><h2>Edit your message</h2></div><label class="vh" for="ed">Your message</label><textarea id="ed">${esc(m.x)}</textarea><div class="btns"><button class="btn go" data-a="editsave" data-id="${m.id}">Save</button></div>`,'Edit your message');$('#ed').focus()},
   editsave:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id),o=m.x,x=$('#ed').value.trim();if(x){m.x=x;m.typed=1}save();render(1);toast('Saved',()=>{m.x=o})},
   del:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id);S.mine=S.mine.filter(z=>z!==m);save();render(1);toast(m.g.length>1?'Deleted from every group':'Deleted',()=>S.mine.push(m))},
-  goday:e=>{const d=+e.dataset.d;go(d===S.day?'today':'day-'+d)},
+  goday:e=>{const d=+e.dataset.d;go(d===S.day?'today':'day-'+d)},newday:e=>toDay(+e.dataset.d,'conv'),
   unit:e=>{S.unit=e.dataset.u;save();render(1)},extra:e=>{S.extra=+e.dataset.e;save();render(1)},
   recaps:()=>recapSheet(),recapdone:()=>{const a=due().filter(d=>d<S.day);S.recap=S.recap.concat(a);a.forEach(d=>S.done[d]=S.done[d]||'skip');save();closeSheet(1);go('today');render();toast('You’re at today’s chapter',()=>{S.recap=S.recap.filter(d=>!a.includes(d));a.forEach(d=>delete S.done[d])})},
   editions:()=>editionsSheet(),again:()=>render(),older:()=>{back+=14;render(1)},home:()=>{homeHelp=true;location.hash=`join-${KEYS.api}.${KEYS.tok}`;if(was.startsWith('join-'))render()},homedone:()=>{homeHelp=false;S.ready=Object.assign({},S.ready,{home:1});save();go('today')},paste:()=>{const m=($('#lk').value||'').match(/join-([\w-]+)\.([\w-]+)/);if(!m){toast('That doesn’t look like the whole link');return}location.hash=`join-${m[1]}.${m[2]}`;location.reload()},
@@ -527,7 +551,7 @@ const A={
   back:()=>toDay(RD),
   fn:e=>{sheet(`<div class="top"><p class="q">${esc(e.dataset.n)}</p></div>`,'Translation')},
   demo:()=>demoSheet(),preset:e=>{preset(e.dataset.k);S.opened=false;save();closeSheet(1);go('today');render();scrollTo(0,0)},
-  wipe:()=>{try{localStorage.removeItem(KEY)}catch(e){}const ed=S.ed,ch=S.chap;S=fresh();S.ed=ed;S.chap=ch;for(const k in DRAFT)delete DRAFT[k];preset('day9');closeSheet(1);go('today');render();toast('Cleared')},
+  wipe:()=>{try{localStorage.removeItem(KEY)}catch(e){}const ed=S.ed,ch=S.chap;S=fresh();S.ed=ed;S.chap=ch;for(const k in DRAFT)delete DRAFT[k];keepDraft();preset('day9');closeSheet(1);go('today');render();toast('Cleared')},
   quote:()=>{const d=RD,x=picked;clearPick();DRAFT[d]=`“${x}” ${DRAFT[d]||''}`;if(S.done[d]){delete S.done[d]}if(!isRead(d))S.read.push(d);save();toDay(d,'ans')},
   keep:()=>{const l={id:newId(),d:RD,x:`“${picked}”`};S.lines.push(l);save();clearPick();toast(S.thread?'Added to your thread':'Saved. Choose a thread to see it.',()=>{S.lines=S.lines.filter(z=>z!==l)})}
 };
@@ -535,7 +559,7 @@ document.addEventListener('click',e=>{if(e.target.classList.contains('veil')){cl
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.a!=='say')return;e.preventDefault();const i=$('input',f),x=i.value.trim(),d=+f.dataset.d;if(!x)return;S.mine.push({id:newId(),d,g:[S.g],x,t:nowT(),ts:Date.now(),typed:1});save();const id=i.id;render(1);const n=$('#'+id);n&&n.focus({preventScroll:true});chatter(S.g,d)});
 // the letter-number sum from Day 185
 const beast=t=>{const s=t.value.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'').split(''),v=c=>{const i='abcdefghiklmnopqrstuvwxyz'.indexOf(c==='j'?'i':c);return i<9?i+1:(i-8)*10},n=s.reduce((a,c)=>a+v(c),0),o=$('#beastout');o.innerHTML=s.length?`${s.map(v).join(' + ')} = <b>${n}</b><br>${n===666?'Oh dear.':n>666?`${n-666} too many. You’re safe.`:`${666-n} short. You’re safe.`}`:''};
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'){DRAFT[t.dataset.d]=t.value;$('#postbtn').disabled=!t.value.trim()}else if(t.id==='letter'){DRAFT.letter=t.value;$('#sealbtn').disabled=!t.value.trim()}else if(t.id==='chk'){S.checks[t.dataset.i]=t.value;save()}else if(t.id==='find'){QS=t.value;$('#exwrap').innerHTML=exploreView()}else if(t.dataset.beast!==undefined)beast(t)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'){DRAFT[t.dataset.d]=t.value;keepDraft();$('#postbtn').disabled=!t.value.trim()}else if(t.id==='letter'){DRAFT.letter=t.value;keepDraft();$('#sealbtn').disabled=!t.value.trim()}else if(t.id==='chk'){S.checks[t.dataset.i]=t.value;save()}else if(t.id==='find'){QS=t.value;$('#exwrap').innerHTML=exploreView()}else if(t.dataset.beast!==undefined)beast(t)});
 document.addEventListener('keydown',e=>{const v=$('.veil');if(!v)return;if(e.key==='Escape'){closeSheet()}else if(e.key==='Tab'){const f=$$('button,a[href],textarea,input',v).filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 /* pick a line while reading */
 let picked='';const clearPick=()=>{const p=$('.pick');p&&p.remove();const s=getSelection();s&&s.removeAllRanges()};

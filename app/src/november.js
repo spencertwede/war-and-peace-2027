@@ -193,7 +193,7 @@ Object.assign(DAY,{
   a:'She’s never said any of it out loud. She starts very quietly, and then she can’t stop. It’s all mixed up, the little things and the secret ones. {pierre} isn’t thinking about {P:andrey}, or about death. He’s only sorry for her. When the boy comes in to say good night she jumps up, and runs, and hits her head on the door.',
   q:'Whom did you tell first?',
   r:'They talk about {petya}. {pierre} asks if {P:andrey} was still so bitter at the end. “What a happy thing that he saw you again,” he says to {natasha}. So she tells them, all three weeks of it. {P:marya} hasn’t heard it either. Then {littlen} comes in, and he looks so like his father that {pierre} has to go to the window.',l:['Chapter 16','']},
- 333:{t:'Straight out of the bath',b:'Eight minutes. It’s {pierre}’s turn.',
+ 333:{t:'Nobody looked at the clock',b:'Eight minutes. It’s {pierre}’s turn.',
   a:'“Do you take vodka, Count?” says {P:marya}, and everybody can breathe again. He tells them about the fire, and the men who were shot, and {karataev}. He’s never really told it either. {natasha} listens with her whole face. The footmen come in to change the candles, and look disapproving. “While there is life there is happiness,” he says. “There is much, much before us.”',
   q:'What looked like the end, and turned out to be the start?',
   r:'It’s an awkward supper, until somebody laughs. {pierre}’s famous now, and people ask him to dinner and tell him what happened to him. He’s very sorry for {elen}, he says. They get the whole story out of him, and nobody looks at the clock. Upstairs {natasha} says that he looks as if he’s come straight out of the bath, and she’s smiling the way that she used to.',l:['Chapter 17',''],g:['dangers','bath']},

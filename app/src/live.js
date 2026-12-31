@@ -5,7 +5,7 @@ const today=()=>{if(window.__day)return window.__day;const n=new Date();return M
 const setDay=()=>{const d=today(),o=S.day;S.pre=d<1?1-d:0;S.day=Math.min(365,Math.max(1,d));return o!==S.day};
 const API=()=>(WP.base||'https://script.google.com/macros/s/')+KEYS.api+'/exec';
 const byNum=a=>[...new Set(a)].sort((x,y)=>x-y);
-const SETK=['ed','chap','wpm','fs','thread','remind','extra','unit','share','opened','ready','aud','rate','hear'];
+const SETK=['ed','chap','wpm','fs','thread','remind','extra','unit','share','opened','ready','aud','rate','hear','talk'];
 const progOf=()=>JSON.stringify({read:byNum(S.read),recap:byNum(S.recap),done:S.done}),setOf=()=>JSON.stringify(Object.fromEntries(SETK.map(k=>[k,S[k]])));
 
 /* private things are scrambled here, with a key made from the personal link */
@@ -43,7 +43,7 @@ async function sync(){
     const r=await fetch(API(),{method:'POST',body:JSON.stringify({k:KEYS.tok,full:needFull,since:LAST,want:missing(),ops})}),j=await r.json();
     if(j.err==='link'){gone='link';busy=false;inflight=0;render();return}
     if(j.err)throw new Error(j.err);
-    Q.splice(0,batch.length);ok=true;if(fails>1)toast('Everything’s saved');fails=0;await merge(j);needFull=false;store('wp27-q',{Q,B,LAST});
+    Q.splice(0,batch.length);ok=true;if(fails>1)toast('Everything’s saved');fails=0;await merge(j);needFull=false;store('wp27-q',{Q,B,LAST});Object.keys(S.seen).length?caughtUp():dot();
   }catch(e){fails++;if(fails===2&&Q.length)toast('Not saved yet. It’ll go through when you’re back online.')}
   busy=false;inflight=0;
   if(!S.me&&!ok){waiting();setTimeout(sync,Math.min(30,2**fails)*1000)}
@@ -95,7 +95,7 @@ function readyCard(){
 let tick=0;
 async function boot(){
   const m=location.hash.match(/^#join-([\w-]+)\.([\w-]+)$/),saved=load('wp27-key');
-  if(m){KEYS={api:m[1],tok:m[2]};if(!saved||saved.tok!==KEYS.tok){try{['wp27','wp27-q'].forEach(k=>localStorage.removeItem(k))}catch(e){}S=fresh()}store('wp27-key',KEYS)}else KEYS=saved;
+  if(m){KEYS={api:m[1],tok:m[2]};if(!saved||saved.tok!==KEYS.tok){try{['wp27','wp27-q','wp27-at','wp27-draft'].forEach(k=>localStorage.removeItem(k));for(const k in DRAFT)delete DRAFT[k]}catch(e){}S=fresh()}store('wp27-key',KEYS)}else KEYS=saved;
   if(!KEYS){linkView();return}
   const q=load('wp27-q');if(q){Q=q.Q||[];B=q.B||{m:{}};LAST=q.LAST||0}
   setDay();people();if(S.me)render();else waiting();
