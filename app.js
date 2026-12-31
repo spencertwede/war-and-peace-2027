@@ -567,9 +567,8 @@ document.addEventListener('selectionchange',()=>{const s=getSelection(),b=$('#bo
   picked=x.length>280?x.slice(0,277).replace(/\s\S*$/,'')+'…':x;if(!$('.pick')){noToast();const p=document.createElement('div');p.className='pick';p.innerHTML=`<button data-a="quote">Quote in my answer</button><button data-a="keep">Add to my thread</button>`;document.body.append(p);p.addEventListener('pointerdown',e=>e.preventDefault())}});
 /* ---------- the recording, played in the page ----------
    The next two unread chapters are fetched ahead and kept on the device, so play starts at once.
-   A file can be in three places: the small copies next door (all 365, on one site), the older and bigger ones
-   (the first half only, while that site's still up), and the Internet Archive. A place that fails goes to the
-   back of the line for the rest of the day. */
+   All 365 files are next door on one site. If that can't be reached there's the Internet Archive, which is slower.
+   A place that fails goes to the back of the line for the rest of the day. */
 const au=document.createElement('audio');au.preload='auto';au.setAttribute('playsinline','');document.body.append(au);
 const mbar=document.createElement('div');mbar.id='mini';mbar.hidden=true;document.body.append(mbar);
 let AU={d:0,i:0,busy:false,err:false},READY={},prepping=false,shown='',looked=-1;
@@ -577,10 +576,9 @@ const RATES=[1,1.15,1.3,1.5,.85],DOWN=new Set(),HERE=location.href.split('#')[0]
 const files=d=>{const e=AUD.d[d-1];return e?[[e[0],e[1],e[2]]].concat(e[3]?[[e[0],e[3],e[4]]]:[]):[]};
 const lengthOf=d=>files(d).reduce((t,f)=>t+f[2],0),before=(d,i)=>files(d).slice(0,i).reduce((t,f)=>t+f[2],0);
 const near=(d,i)=>{const [v,n]=files(d)[i];return new URL(`../war-and-peace-2027-audio-2/v${v+1}/${String(n).padStart(3,'0')}.m4a`,HERE).href};
-const older=(d,i)=>files(d)[i][0]<2?[near(d,i).replace('-audio-2/','-audio/').replace('.m4a','.mp3')]:[];
 const far=(d,i)=>mp3(files(d)[i][0],files(d)[i][1]).replace('//www.','//');
-const siteOf=u=>/\.m4a$/.test(u)?'near':/archive\.org/.test(u)?'far':'older',mimeOf=u=>/\.m4a$/.test(u)?'audio/mp4':'audio/mpeg';
-const places=(d,i)=>{const a=[near(d,i),...older(d,i),far(d,i)];return [...a.filter(u=>!DOWN.has(siteOf(u))),...a.filter(u=>DOWN.has(siteOf(u)))]};
+const siteOf=u=>/\.m4a$/.test(u)?'near':'far',mimeOf=u=>/\.m4a$/.test(u)?'audio/mp4':'audio/mpeg';
+const places=(d,i)=>{const a=[near(d,i),far(d,i)];return [...a.filter(u=>!DOWN.has(siteOf(u))),...a.filter(u=>DOWN.has(siteOf(u)))]};
 const kid=(d,i)=>d+'-'+i,clockOf=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const spot=()=>AU.d?before(AU.d,AU.i)+(au.currentTime||0):0;
 const sources=(d,i)=>READY[kid(d,i)]?[READY[kid(d,i)]]:places(d,i);
