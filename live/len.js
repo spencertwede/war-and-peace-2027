@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm');
-const order=['icons','people','days','pages','extras','pics','january','february','march','april','may','june','july','august','september','october','november','december'].filter(f=>fs.existsSync(`/home/claude/app/src/${f}.js`));
+const order=['icons','people','days','pages','extras','pics','january','february','march','april','may','june','july','august','september','october','november','december','roles'].filter(f=>fs.existsSync(`/home/claude/app/src/${f}.js`));
 let src='';for(const f of order)src+=fs.readFileSync(`/home/claude/app/src/${f}.js`,'utf8')+'\n';
 src+=';globalThis.X={DAY,PG,LEC,P,WHODAY,THREAD,WALL,AFTER,PIC,SHOW,CLAN,FACE,ICON}';
 const ctx={console,localStorage:{getItem(){},setItem(){}}};ctx.globalThis=ctx;ctx.window=ctx;vm.createContext(ctx);

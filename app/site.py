@@ -7,7 +7,7 @@ tags=collections.Counter()
 for i,f in enumerate(chs):
     t=clean(body(f)); tags.update(re.findall(r'<(/?\w+)',t)); open(f'{O}text/{i+1}.html','w',encoding='utf8').write(t)
 print(dict(tags))
-MONTHS=[m+'.js' for m in ('january','february','march','april','may','june','july','august','september','october','november','december') if os.path.exists(S+m+'.js')]
+MONTHS=[m+'.js' for m in ('january','february','march','april','may','june','july','august','september','october','november','december','roles') if os.path.exists(S+m+'.js')]
 P=rd('pics.js')+''.join(rd(m).split('Object.assign(WALL',1)[1] for m in MONTHS); allc='\n'.join(rd(f) for f in ['pages.js','extras.js','people.js','days.js']+MONTHS)
 used=set(re.findall(r"'(\w+)'",P[P.index('/* Walls'):]))|set(re.findall(r"pic:'(\w+)'",allc))|set(re.findall(r'@(\w+)"',allc))|{'wanderer'}
 dim=json.load(open(I+'info.json')); keep={k:v for k,v in dim.items() if k in used and os.path.exists(I+k+'.webp')}

@@ -1,6 +1,6 @@
 // print a month's notes, pages and lectures as plain text for proofreading
 const fs=require('fs');const S='/home/claude/app/src/';const [,, what,a,b]=process.argv;
-const order=['icons','people','days','pages','extras','pics','january','february','march','april','may','june','july','august','september','october','november','december'].filter(f=>fs.existsSync(S+f+'.js'));
+const order=['icons','people','days','pages','extras','pics','january','february','march','april','may','june','july','august','september','october','november','december','roles'].filter(f=>fs.existsSync(S+f+'.js'));
 const code=order.map(f=>fs.readFileSync(S+f+'.js','utf8')).join('\n');
 const R=new Function(code+`;return {DAY,PG,LEC,P,WHODAY}`)();
 const T=x=>String(x).replace(/<svg[\s\S]*?<\/svg>/g,'[drawing]').replace(/<\/p>\s*<p>/g,'\n    ').replace(/<[^>]+>/g,'').replace(/\{(?:P:)?(\w+)\}/g,(m,i)=>R.P[i]?i[0].toUpperCase()+i.slice(1):m).replace(/\{=(\w+)\}/g,(m,i)=>i[0].toUpperCase()+i.slice(1));
