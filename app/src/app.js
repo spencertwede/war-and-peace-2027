@@ -65,21 +65,24 @@ const btn=(id,txt)=>`<button class="nm" data-a="person" data-id="${id}">${esc(tx
 const T=(s,flat)=>String(s).replace(/\{(P:|=)?(\w+)(?:@(\w+))?\}/g,(m,k,id,ed)=>{const t=nameOf(id,k==='P:',ed);return flat||k==='='?esc(t):btn(id,t)}).replace(/@(\w+)(?=")/g,(m,k)=>IMG[k]?src(k):m);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
-const LOOK=new Map(),SKIPBARE=new Set(['marya','aunt','oldprince','vicomte','mishka']);
-for(const id in P){const p=P[id],add=t=>{if(t){LOOK.set(t,id);LOOK.set(bare(t),id)}};
+/* two people can share a name (there are two Dunyashas, and a boy and a bear called Mishka): SAME keeps them all, and whoIs picks the one who's in that day's chapter */
+const LOOK=new Map(),SAME=new Map(),put=(t,id)=>{const o=LOOK.get(t);if(o&&o!==id)SAME.set(t,[...new Set([...(SAME.get(t)||[o]),id])]);LOOK.set(t,id)},SKIPBARE=new Set(['marya','aunt','oldprince','vicomte','mishka']);
+for(const id in P){const p=P[id],add=t=>{if(t){put(t,id);put(bare(t),id)}};
   p.n.forEach(n=>{if(!SKIPBARE.has(id)&&n)add(n);if(p.pre&&n)add(p.pre+n)});
   (p.f||[]).forEach(add);p.al.forEach(a=>{if(/^[A-Z]/.test(a[0])&&!/[ ,]/.test(a[0])&&!['Marie','Masha'].includes(a[0]))add(a[0])});}
-['the little princess','The little princess','little princess'].forEach(t=>LOOK.set(t,'lise'));
-['Bruin','Míshka','Mishka','The bear','the bear','THE BEAR'].forEach(t=>LOOK.set(t,'mishka'));
-['the vicomte','The vicomte','Vicomte','the viscount','Mortemart','le Vicomte de Mortemart'].forEach(t=>LOOK.set(t,'vicomte'));
-['Morio','the abbé','the abbé’s'].forEach(t=>LOOK.set(t,'morio'));['the aunt','The aunt','my aunt','her aunt','old aunt','ma tante'].forEach(t=>LOOK.set(t,'aunt'));
+['the little princess','The little princess','little princess'].forEach(t=>put(t,'lise'));
+['Bruin','Míshka','Mishka','The bear','the bear','THE BEAR'].forEach(t=>put(t,'mishka'));
+['the vicomte','The vicomte','Vicomte','the viscount','Mortemart','le Vicomte de Mortemart'].forEach(t=>put(t,'vicomte'));
+['Morio','the abbé','the abbé’s'].forEach(t=>put(t,'morio'));['the aunt','The aunt','my aunt','her aunt','old aunt','ma tante'].forEach(t=>put(t,'aunt'));
 const REAL=new Map(Object.entries({'Duc d’Enghien':'enghien','the duke':'enghien','Duke of Enghien':'enghien','Monsieur Buonaparte':'napoleon','Buonaparte':'napoleon','Buonapartes':'napoleon','Bonaparte':'napoleon','Napoleon':'napoleon','Emperor Alexander':'alexander','Dowager Empress Márya Fëdorovna':'alexander','Empress Márya Fëdorovna':'alexander','Dowager Empress':'alexander','Novosíltsev':'road','Genoa and Lucca':'road','Malta':'road'}));
 const APPX={'young Bolkónski':'andrey','that Bolkónski':'andrey','Liza Meinen':'lise','little Princess Bolkónskaya':'lise','young Princess Bolkónskaya':'lise','Monsieur Pierre':'pierre','Pétrusha':'pierre','Mlle. Schérer':'anna','Annette Schérer':'anna','Annette':'anna','General Koutouzoff':'kutuzov','Princess Drubetskáya':'annamikh','Princess Anna Mikháylovna':'annamikh','Le charmant Hippolyte':'ippolit','Hélène':'elen','Borénka':'boris','Kiríl Vladímirovich':'bezukhov','Count Kiríl Vladímirovich':'bezukhov','Kiríl Vladímirovich Bezúkhov':'bezukhov','Basile':'vasili','the Englishman':'stevens','The Englishman':'stevens','Princess Márya Bolkónskaya':'marya','well-known Prince Bolkónski':'oldprince'};
 const rx=keys=>new RegExp('(^|[^\\p{L}’])('+keys.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
+const whoIs=(t,d)=>{const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
 const RTALK=rx([...LOOK.keys()]);
-const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(LOOK.get(n),n));
+const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
 function linkBook(root,d){
-  const map=new Map(LOOK);for(const k in APPX)map.set(k,APPX[k]);
+  const map=new Map(LOOK),cast=(WHODAY[d]||'').split(' ');for(const t of SAME.keys())map.set(t,whoIs(t,d));for(const k in APPX)map.set(k,APPX[k]);
+  for(const [t,id] of [...map])if(P[id]&&P[id].d>d+60&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later */
   if([4,8].includes(d))map.set('Bolkónski','andrey');if(d===9){map.set('Kurágin','anatole');map.set('Anatole Kurágin','anatole')}
   map.delete('the bear');map.delete('The bear');
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
