@@ -2,7 +2,7 @@
 var homeHelp=false,KEYS=null,Q=[],B={m:{}},LAST=0,busy=false,fails=0,inflight=0,KEYP=null,needFull=true,gone='';
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const today=()=>{if(window.__day)return window.__day;const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-D0)/864e5)+1};
-const setDay=()=>{const d=today(),o=S.day;S.pre=d<1?1-d:0;S.day=Math.min(365,Math.max(1,d));return o!==S.day};
+const setDay=()=>{const d=today(),o=S.day,p=S.pre;S.pre=d<1?1-d:0;S.day=Math.min(365,Math.max(1,d));return o!==S.day||p!==S.pre};   // December 31 and January 1 are both S.day 1; only S.pre tells them apart
 const API=()=>(WP.base||'https://script.google.com/macros/s/')+KEYS.api+'/exec';
 const byNum=a=>[...new Set(a)].sort((x,y)=>x-y);
 const SETK=['ed','chap','wpm','fs','thread','remind','extra','unit','share','opened','ready','aud','rate','hear','talk'];
