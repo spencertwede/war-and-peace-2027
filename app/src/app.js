@@ -65,7 +65,9 @@ const roOf=(id,lim)=>{let r=P[id].ro;for(const x of ROLE[id]||[])if(x[0]<=lim)r=
 const nameOf=(id,full,ed)=>{const p=now(id),i=ed?EDK.indexOf(ed):EI();return (full?(p.pre||''):'')+(p.n[i]||p.n[2]||p.n[0])};
 const fullOf=id=>{const p=now(id);return (p.f&&(p.f[EI()]||p.f[0]))||nameOf(id,1)};
 const btn=(id,txt)=>`<button class="nm" data-a="person" data-id="${id}">${esc(txt)}</button>`;
-const T=(s,flat)=>String(s).replace(/\{(P:|=)?(\w+)(?:@(\w+))?\}/g,(m,k,id,ed)=>{const t=nameOf(id,k==='P:',ed);return flat||k==='='?esc(t):btn(id,t)}).replace(/@(\w+)(?=")/g,(m,k)=>IMG[k]?src(k):m);
+/* a name's a button, and a browser will happily start the next line with the comma that comes after one */
+const TAIL=/^(?:’\p{L}{1,2}(?!\p{L}))?[.,;:!?”’)…]*/u,GLUE=/([“(]?)(<button class="nm"[^>]*>[^<]{1,26}<\/button>)((?:’\p{L}{1,2}(?!\p{L}))?[.,;:!?”’)…]*)/gu,glue=h=>h.replace(GLUE,(m,a,b,c)=>a||c?`<span class="nb">${m}</span>`:m);
+const T=(s,flat)=>glue(String(s).replace(/\{(P:|=)?(\w+)(?:@(\w+))?\}/g,(m,k,id,ed)=>{const t=nameOf(id,k==='P:',ed);return flat||k==='='?esc(t):btn(id,t)}).replace(/@(\w+)(?=")/g,(m,k)=>IMG[k]?src(k):m));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
 /* two people can share a name (there are two Dunyashas, and a boy and a bear called Mishka): SAME keeps them all, and whoIs picks the one who's in that day's chapter */
@@ -82,7 +84,7 @@ const APPX={'Vasíli Dmítrich':'denisov','Vasíli Fëdorovich':'denisov','young
 const rx=keys=>new RegExp('(^|[^\\p{L}’])('+keys.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
 const whoIs=(t,d)=>{if(d>=348&&/^Nik[oó]lenka$/.test(t))return 'littlen';const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
 const RTALK=rx([...LOOK.keys()]);
-const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
+const linkTalk=s=>glue(esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n)));
 /* the Epilogue's children have their aunts' and uncles' names, and Princess Marya has become a countess */
 const MARYAS=[336,342,343,344,345,346,347,348,349,350,351,352],
  NTH={345:['Natásha',4,8,'littlenat'],352:['Nikólenka',1,1,'nikolai']};
@@ -95,9 +97,9 @@ function linkBook(root,d){
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
   while(tw.nextNode())if(!tw.currentNode.parentElement.closest('button'))list.push(tw.currentNode);
   for(const n of list){const s=n.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
-    while(m=re.exec(s)){const at=m.index+m[1].length,nm=m[2];if(/Márya$/.test(nm)&&/^ \p{Lu}\p{L}+vna/u.test(s.slice(at+nm.length)))continue;cnt[nm]=(cnt[nm]||0)+1;f.append(s.slice(last,at));const b=document.createElement('button');b.className='nm';const id=nth&&nm===nth[0]&&cnt[nm]>=nth[1]&&cnt[nm]<=nth[2]?nth[3]:map.get(nm);
+    while(m=re.exec(s)){const at=m.index+m[1].length,nm=m[2];if(/Márya$/.test(nm)&&/^ \p{Lu}\p{L}+vna/u.test(s.slice(at+nm.length)))continue;cnt[nm]=(cnt[nm]||0)+1;let head=s.slice(last,at),q='';if(nm.length<27&&/[“(‘]$/.test(head)){q=head.slice(-1);head=head.slice(0,-1)}f.append(head);const b=document.createElement('button');b.className='nm';const id=nth&&nm===nth[0]&&cnt[nm]>=nth[1]&&cnt[nm]<=nth[2]?nth[3]:map.get(nm);
       if(id){b.dataset.a='person';b.dataset.id=id}else{b.dataset.a='peek';b.dataset.id=REAL.get(nm)}
-      const key=id||REAL.get(nm);if(!seen.has(key)){seen.add(key);b.classList.add('first')}b.textContent=nm;f.append(b);last=at+nm.length}
+      const key=id||REAL.get(nm);if(!seen.has(key)){seen.add(key);b.classList.add('first')}b.textContent=nm;last=at+nm.length;const tail=nm.length<27?TAIL.exec(s.slice(last))[0]:'';if(q||tail){const g=document.createElement('span');g.className='nb';g.append(q,b,tail);f.append(g);last+=tail.length}else f.append(b)}
     f.append(s.slice(last));n.replaceWith(f)}
 }
 
@@ -488,5 +490,5 @@ document.addEventListener('selectionchange',()=>{const s=getSelection(),b=$('#bo
   picked=x.length>280?x.slice(0,277).replace(/\s\S*$/,'')+'…':x;if(!$('.pick')){noToast();const p=document.createElement('div');p.className='pick';p.innerHTML=`<button data-a="quote">Quote in my answer</button><button data-a="keep">Add to my thread</button>`;document.body.append(p);p.addEventListener('pointerdown',e=>e.preventDefault())}});
 /*LIVE*/
 if(LIVE)boot();else{$('#demobtn').dataset.a='demo';render()}
-window.__app={S:()=>S,preset,render,go};
+window.__app={S:()=>S,preset,render,go,linkBook};
 })();
