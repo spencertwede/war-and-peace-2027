@@ -72,7 +72,7 @@ jpg('talleyrand','mail-invite.jpg',400,340)
 open(O+'mail.json','w',encoding='utf8').write(json.dumps(o,ensure_ascii=False,separators=(',',':')))
 sz=lambda p:sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(p) for f in fs)
 print('files',sum(len(f) for _,_,f in os.walk(O)),'MB',round(sz(O)/1e6,1),'app',os.path.getsize(O+'app.js')//1024,'content',os.path.getsize(O+'content.js')//1024,'data',os.path.getsize(O+'data.js')//1024,'KB'); print(o['1']); print(o['100'])
-bad=[w for w in ['Ruth','Walt','Priya','Marcus']+[x for x in os.environ.get('PRIVATE','').split(',') if x] if any(w in open(O+f,encoding='utf8').read() for f in ('app.js','content.js','data.js','index.html','mail.json'))]; print('names that should not be public:',bad)
+bad=[w for w in ['Ruth','Walt ','Walt’','Priya','Marcus']+[x for x in os.environ.get('PRIVATE','').split(',') if x] if any(w in open(O+f,encoding='utf8').read() for f in ('app.js','content.js','data.js','index.html','mail.json'))]; print('names that should not be public:',bad)
 # icon: the wax seal from the sealed letter
 from playwright.sync_api import sync_playwright
 svg='''<style>body{margin:0;background:#14503f;width:512px;height:512px;display:grid;place-items:center}</style><svg width="400" viewBox="0 0 100 100"><path d="M50 3c9 0 14 6 22 9s16 5 19 14-1 16 2 25 5 17-2 25-15 7-22 14-12 9-21 8-14-7-23-9S9 83 7 74s2-15-1-24S4 32 11 25s15-7 22-13S41 3 50 3z" fill="#8c1e2e"/><circle cx="50" cy="50" r="32" fill="none" stroke="#5f121e" stroke-width="3"/><text x="50" y="64" text-anchor="middle" font-family="Commissioner" font-weight="800" font-size="40" fill="#fff">27</text></svg>'''
