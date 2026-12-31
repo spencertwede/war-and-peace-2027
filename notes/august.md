@@ -1,0 +1,36 @@
+# August research notes (days 213-243: V3 P2 ch 24-39, V3 P3 ch 1-15). Working notes, not published in the app.
+## Drafts (TEI v14_011_312: No 180, 188, 200-206; first version of the ending = No 183, offsets 294367-381284)
+- Shed (213): in the draft {andrey} had stopped his soldiers chopping down the little birches; let them take the shed instead. "sorry for every living thing"; breaks a stick; "that all this should be, and I shouldn't". Pierre slept in his shed and was woken at 4. Pierre remembers only Andrey's trembling lip. Andrey: "My whole aim tomorrow isn't to make the French run away, but to stop these from running away"; "I was scared at Schongraben... in Turkey I hid behind a tree".
+- Wound, draft 1: moving up behind the guns, happy, "the more the better", shot in the chest; "It's a pity. What now?"; draft 2: asks Prince Eugene to let him move the regiment, sits on his coat, grenade; "Goodbye, lads"; final: standing still, counting steps, wormwood.
+- Redoubt draft: nickname "our gentleman, the white-bellied gentleman" (white waistcoat).
+- Napoleon draft: during the battle tells Berthier and Caulaincourt how he nearly drowned as a schoolboy.
+- Mozhaysk draft (No 204): told that wounded Andrey is lying in the next house, Pierre doesn't go, because he wants to sleep too much. (No 206) Cossacks took him for a German and stole his horse; ate milk and cucumbers on Sparrow Hills; butler asks what to do: "Do what the others do."
+## Web
+- Arzamas: letter v83_082, Sept 4 1869; Notes of a Madman v26_466 (square whitewashed room, red curtain; "Me," answered the voice of death... "I'm here"); notebook Mar 23 1870 (v48_114): "There's only life, which has to be lived as well as possible".
+- Clausewitz at Borodino: QMG to Uvarov's cavalry, "a nullity" all day; Kutuzov "did not exactly know whether he stood on his head or his heels"; "mountebankism of the old fox" served morale better than Barclay's honesty (Campaign of 1812, ClausewitzStudies pdf). On War I.7: "Everything is very simple in War, but the simplest thing is difficult"; chance; fog; man in water (marxists.org ch07).
+- Wolzogen memoirs 1851 (Zemtsov, Quaestio Rossica 2015, qr.urfu.ru pdf): Kutuzov asked which vile sutler woman he'd been drinking with; staff applauded; champagne and delicacies; Toll was eating a capon.
+- Rapp's memoirs (gutenberg 55153): punch at 3 am; "Fortune is a liberal mistress..."; "This poor army is much reduced... my guard besides is untouched"; hit four times in an hour; "Is it, then, always your turn?"
+- King of Rome portrait by Gerard, Bausset, Sept 6; hung outside tent (Constant vol 9, Caulaincourt); boy: last saw father Jan 24 1814; Vienna, "Franz", Duke of Reichstadt; d. TB July 22 1832 aged 21; "My birth and my death will be the only point of remembrance"; remains to Paris Dec 1940, heart in Vienna (Wikipedia Napoleon_II).
+- "let themselves be killed like automatons; they are not taken alive" (Caulaincourt).
+- Napoleon lost his voice almost entirely (Constant).
+- Vyazemsky at Borodino (rg.ru/2012/07/19/den.html): "I was nearly blind... couldn't even tell whether we were beating them or they were beating us"; first bullet = a whip; one horse wounded, borrowed another.
+- Bonnamy: 13 to 22 wounds, taken to Kutuzov, shouted he was Murat or was taken for him; prisoner till 1814 (frenchempire.net).
+- Casualties 72-73,000 in a day; Gwynne Dyer: a loaded 747 every five minutes for eight hours (Wikipedia). Field cleared Nov 14 1812 to May 6 1813, 6,050 peasants, 50 kopecks a day and two glasses; 37,386 bodies (military-review.com/12487689).
+- Tuchkova: dream; husband Alexander killed at the fleches, never found; searched with an old monk; sold jewels; church 1820; son died 1826; abbess Maria (catalog.obitel-minsk.com; russianlife 1999; rbth).
+- Larrey and Fanny Burney, Sept 30 1811: "the good Dr Larrey... had now tears in his Eyes"; "pale as ashes"; 9 months later "I have a headache from going on with the account!" (anthology.lib.virginia.edu). 200 amputations in a day at Borodino (hekint.org).
+- Vodka (214): Glinka: "Vodka's here... step up to the cup!" "Thank you for the honor! That's not what we've got ready for. Tomorrow isn't that kind of day" (booksite glinka_s_n iz_zapisok/6).
+- Latent heat: Joseph Black: ice glass 21 half-hours, water one; otherwise "torrents and inundations... would tear up and sweep away every thing" (chem.libretexts).
+- Zeno/calculus: Ahearn, "Tolstoy's Integration Metaphor" (math.mcgill.ca pdf); idea perhaps from his friend Urusov, mathematician and chess master, whose 1868 book proposed a similar theory.
+- Fili: no minutes; hut of Mikhail Frolov burned 1868, rebuilt 1887; Kivshenko 1880 (Wikipedia Council_at_Fili). Tolstoy's Andrey Savostyanov.
+- Moscow: 270,184 before; 6,200 to 10,000 stayed (Wikipedia Fire of Moscow).
+- Divorce: Synod decided; 920 in 1880, 3,791 in 1913; Princess Naryshkina asked in 1859, twenty years, refused (rbth 333634). Catholic converts had to leave Russia (Swetchine, 1815).
+- Rostopchin's wife and her sisters converted; daughter Sophie = Comtesse de Segur (b. 1799); began writing at 58, about 20 books; children not allowed water between meals, drank from the dogs' bowls (mel.fm).
+- Soprjagat'/zaprjagat' (237): Russian text v11.
+- Kavardak: Dahl: jumble; in Tula a cold soup with cabbage, onion, crushed rusks (booksite dal 579).
+- De Quincey on the knocking at the gate (shakespeare-navigators.ewu.edu/macbeth/Knock.html).
+- Brian Sokol, UNHCR The Most Important Thing (Sudan 2015 page, Syria 2013 page).
+- Stouffer: why GIs kept going: nearly 60% to get it over; second, the other men; 5% ideals; 2% vindictiveness (Crimson, May 18 1949).
+- Hemingway: "distrust my own Thinking with a capital T" (stevehely.com).
+- Lermontov, Borodino = "the seed of War and Peace" (Durylin, 1909; doubted; SEELANG 2011).
+- Rostov house, Povarskaya 52: French officers quartered there, perhaps saved it (gate to September); Writers' Union; statue 1956 (moskvichmag).
+- Lady Ligonier (Gainsborough 1770): affair with Alfieri, duel in Hyde Park 1771, divorced by Act of Parliament 1772, married a private in the Horse Guards 1784 (Wikipedia).
