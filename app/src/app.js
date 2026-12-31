@@ -78,16 +78,16 @@ for(const id in P){const p=P[id],add=t=>{if(t){put(t,id);put(bare(t),id)}};
 ['the vicomte','The vicomte','Vicomte','the viscount','Mortemart','le Vicomte de Mortemart'].forEach(t=>put(t,'vicomte'));
 ['Morio','the abbé','the abbé’s'].forEach(t=>put(t,'morio'));['the aunt','The aunt','my aunt','her aunt','old aunt','ma tante'].forEach(t=>put(t,'aunt'));
 const REAL=new Map(Object.entries({'Duc d’Enghien':'enghien','the duke':'enghien','Duke of Enghien':'enghien','Monsieur Buonaparte':'napoleon','Buonaparte':'napoleon','Buonapartes':'napoleon','Bonaparte':'napoleon','Napoleon':'napoleon','Emperor Alexander':'alexander','Dowager Empress Márya Fëdorovna':'alexander','Empress Márya Fëdorovna':'alexander','Dowager Empress':'alexander','Novosíltsev':'road','Genoa and Lucca':'road','Malta':'road'}));
-const APPX={'young Bolkónski':'andrey','that Bolkónski':'andrey','Liza Meinen':'lise','little Princess Bolkónskaya':'lise','young Princess Bolkónskaya':'lise','Monsieur Pierre':'pierre','Pétrusha':'pierre','Mlle. Schérer':'anna','Annette Schérer':'anna','Annette':'anna','General Koutouzoff':'kutuzov','Princess Drubetskáya':'annamikh','Princess Anna Mikháylovna':'annamikh','Le charmant Hippolyte':'ippolit','Hélène':'elen','Borénka':'boris','Kiríl Vladímirovich':'bezukhov','Count Kiríl Vladímirovich':'bezukhov','Kiríl Vladímirovich Bezúkhov':'bezukhov','Basile':'vasili','the Englishman':'stevens','The Englishman':'stevens','Princess Márya Bolkónskaya':'marya','well-known Prince Bolkónski':'oldprince'};
+const APPX={'Vasíli Dmítrich':'denisov','Vasíli Fëdorovich':'denisov','young Bolkónski':'andrey','that Bolkónski':'andrey','Liza Meinen':'lise','little Princess Bolkónskaya':'lise','young Princess Bolkónskaya':'lise','Monsieur Pierre':'pierre','Pétrusha':'pierre','Mlle. Schérer':'anna','Annette Schérer':'anna','Annette':'anna','General Koutouzoff':'kutuzov','Princess Drubetskáya':'annamikh','Princess Anna Mikháylovna':'annamikh','Le charmant Hippolyte':'ippolit','Hélène':'elen','Borénka':'boris','Kiríl Vladímirovich':'bezukhov','Count Kiríl Vladímirovich':'bezukhov','Kiríl Vladímirovich Bezúkhov':'bezukhov','Basile':'vasili','the Englishman':'stevens','The Englishman':'stevens','Princess Márya Bolkónskaya':'marya','well-known Prince Bolkónski':'oldprince'};
 const rx=keys=>new RegExp('(^|[^\\p{L}’])('+keys.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
 const whoIs=(t,d)=>{const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
 const RTALK=rx([...LOOK.keys()]);
 const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
 function linkBook(root,d){
   const map=new Map(LOOK),cast=(WHODAY[d]||'').split(' ');for(const t of SAME.keys())map.set(t,whoIs(t,d));for(const k in APPX)map.set(k,APPX[k]);
-  for(const [t,id] of [...map])if(P[id]&&P[id].d>d+60&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later */
+  for(const [t,id] of [...map])if(P[id]&&(P[id].d>d+60||P[id].cast)&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later, or “the corporal”, who could be any corporal */
   if([4,8].includes(d))map.set('Bolkónski','andrey');if(d===9){map.set('Kurágin','anatole');map.set('Anatole Kurágin','anatole')}
-  map.delete('the bear');map.delete('The bear');
+  map.delete('the bear');map.delete('The bear');if(d===298)map.delete('Karp');  /* a different Karp */
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
   while(tw.nextNode())if(!tw.currentNode.parentElement.closest('button'))list.push(tw.currentNode);
   for(const n of list){const s=n.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
