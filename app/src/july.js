@@ -120,7 +120,7 @@ PG.war1812.b[0][1]=(()=>{const g=GEO(21.5,57,24.2,42.2),t=g.town,A='var(--a3,var
 Object.assign(DAY,{
  182:{t:'A ruble and seventy kopeks',b:'Five minutes. The doctors come. You’re also halfway through the year.',
   a:'Tolstoy thinks that doctors are useless, and then he explains why nobody can do without them. It’s what a mother does when she kisses a bump. {sonya} needs something to stay awake for, the count needs a bill, and the countess needs a long foreign word. The pills are for them. {natasha} gets better because she’s young.',
-  q:'What do you do when there’s nothing you can do?',
+  q:'What has somebody done for you that didn’t work, and helped anyway?',
   r:'{natasha} is so ill that nobody has time to blame her. The whole family moves to Moscow. Doctors come, and disagree, and leave pills in a pretty box. She doesn’t believe in any of it. She hardly eats or sleeps, and she coughs. They stay in the hot town all summer. Slowly, she starts to mend.',
   l:['Chapter 16',''],g:['halfway','pillbox']},
  183:{t:'Three in the morning',b:'Six minutes. Somebody gets {natasha} out of bed.',
