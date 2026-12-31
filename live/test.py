@@ -56,16 +56,16 @@ try:
         J=user(L[2],31,'J'); bad=[]
         for d in range(1,32):
             J.evaluate(f"(s=>{{for(let i=1;i<={d};i++){{s.read.includes(i)||s.read.push(i);s.done[i]='skip'}}}})(__app.S())"); go(J,f'day-{d}'); t=txt(J)
-            if re.search(r'undefined|null|\{\w+\}|NaN|isn’t written',t): bad.append((d,re.search(r'.{30}(undefined|null|\{\w+\}|NaN|isn’t written).{20}',t.replace('\n',' '))))
+            if re.search(r'undefined|\bnull\b|\{\w+\}|NaN|isn’t written',t): bad.append((d,re.search(r'.{30}(undefined|\bnull\b|\{\w+\}|NaN|isn’t written).{20}',t.replace('\n',' '))))
             miss=J.evaluate("[...document.querySelectorAll('#app img')].map(i=>i.loading='eager')&&Promise.all([...document.querySelectorAll('#app img')].map(i=>i.decode().then(()=>0,()=>i.src)))"); bad+= [m for m in miss if m]
         ok('all 31 days complete, every picture loads',not bad,bad[:4])
         ids=J.evaluate("Object.keys(P)"); 
         for i in ids:
             go(J,'who-'+i); t=txt(J)
-            if re.search(r'undefined|null|\{\w+\}|NaN',t): bad.append((i,t[:200]))
+            if re.search(r'undefined|\bnull\b|\{\w+\}|NaN',t): bad.append((i,t[:200]))
         for k in J.evaluate("Object.keys(PG).map(k=>'page-'+k).concat(LEC.map(l=>l.id))"):
             go(J,k); t=txt(J)
-            if re.search(r'undefined|null|\{\w+\}|NaN',t): bad.append((k,t[:200]))
+            if re.search(r'undefined|\bnull\b|\{\w+\}|NaN',t): bad.append((k,t[:200]))
         ok('every person, deep dive and lecture page is clean',not bad,bad[:4])
         X=user(L[0][:-4]+'zzzz',1,'X'); X.wait_for_timeout(500); ok('a wrong link is refused kindly','doesn’t work any more' in txt(X)); N=br.new_context().new_page(); N.goto(B); N.wait_for_timeout(400); ok('no link: a locked door','private book club' in N.inner_text('#app'))
         ok('no errors on any page',not errs,errs[:5]); br.close()
