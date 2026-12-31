@@ -6,7 +6,7 @@ def read(d,f):
     p=f'{C}/{f}'
     if not os.path.exists(p): open(p,'wb').write(urllib.request.urlopen(f'https://raw.githubusercontent.com/tolstoydigital/TEI/master/texts/{d}/{f}').read())
     t=open(p,encoding='utf8').read(); h=t[:t.find('<text')]; b=t[t.find('<text'):]
-    return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'<(sic|orig)\b[^>]*>.*?</\1>','',b,flags=re.S)))).strip()
+    return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'<(sic|orig)\b(?:[^>/]|/(?!>))*>.*?</\1>','',b,flags=re.S)))).strip()
 if __name__=='__main__':
     if sys.argv[1]=='find': [print(n) for d in ('letters','diaries','notes') for n in names(d) if re.search(sys.argv[2],n,re.I)]
     elif sys.argv[1]=='read':
