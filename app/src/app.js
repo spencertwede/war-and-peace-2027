@@ -50,7 +50,7 @@ const newId=()=>LIVE?`${S.me}-${Date.now().toString(36)}${Math.random().toString
 const GK=()=>Object.keys(GROUP),faces=()=>{const a=[];Object.values(GROUP).forEach(G=>G.m.slice(0,2).forEach(w=>a.includes(w)||a.push(w)));return a.slice(0,4)};
 
 const isRead=d=>S.read.includes(d)||S.recap.includes(d);
-const top=()=>S.read.concat(S.recap).reduce((a,b)=>Math.max(a,b),0);
+const top=()=>{const t=S.read.concat(S.recap).reduce((a,b)=>Math.max(a,b),0);return t>=N&&S.day>N?365:t};
 const mins=d=>Math.max(1,Math.round(words(d)/S.wpm));
 const sumMin=a=>Math.max(1,Math.round(a.reduce((t,d)=>t+words(d),0)/S.wpm));
 const hm=m=>m<60?`${m} minute${m===1?'':'s'}`:`${Math.floor(m/60)} hour${m>=120?'s':''}${m%60?` ${m%60} min`:''}`;
@@ -60,7 +60,7 @@ const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 /* ---------- names in every edition ---------- */
 const EI=()=>{const i=EDK.indexOf(S.ed);return i<0?1:i};
 /* a baby grows up, and goes by another name; and who people are changes over the year (roles.js) */
-const now=id=>{const p=P[id];return p.grow&&S.day>=p.grow[0]?p.grow[1]:p};
+const now=id=>{let r=P[id];for(const g of P[id].grow||[])if(S.day>=g[0])r=g[1];return r};
 const roOf=(id,lim)=>{let r=P[id].ro;for(const x of ROLE[id]||[])if(x[0]<=lim)r=x[1];return r};
 const nameOf=(id,full,ed)=>{const p=now(id),i=ed?EDK.indexOf(ed):EI();return (full?(p.pre||''):'')+(p.n[i]||p.n[2]||p.n[0])};
 const fullOf=id=>{const p=now(id);return (p.f&&(p.f[EI()]||p.f[0]))||nameOf(id,1)};
@@ -72,7 +72,7 @@ const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC')
 const LOOK=new Map(),SAME=new Map(),put=(t,id)=>{const o=LOOK.get(t);if(o&&o!==id)SAME.set(t,[...new Set([...(SAME.get(t)||[o]),id])]);LOOK.set(t,id)},SKIPBARE=new Set(['marya','aunt','oldprince','vicomte','mishka']);
 for(const id in P){const p=P[id],add=t=>{if(t){put(t,id);put(bare(t),id)}};
   p.n.forEach(n=>{if(!SKIPBARE.has(id)&&n)add(n);if(p.pre&&n)add(p.pre+n)});
-  (p.f||[]).forEach(add);if(p.grow){p.grow[1].n.forEach(add);p.grow[1].f.forEach(add)}p.al.forEach(a=>{if(/^[A-Z]/.test(a[0])&&!/[ ,]/.test(a[0])&&!['Marie','Masha'].includes(a[0]))add(a[0])});}
+  (p.f||[]).forEach(add);for(const g of p.grow||[]){g[1].n.forEach(add);g[1].f.forEach(add)}p.al.forEach(a=>{if(/^[A-Z]/.test(a[0])&&!/[ ,]/.test(a[0])&&!['Marie','Masha'].includes(a[0]))add(a[0])});}
 ['the little princess','The little princess','little princess'].forEach(t=>put(t,'lise'));
 ['Bruin','Míshka','Mishka','The bear','the bear','THE BEAR'].forEach(t=>put(t,'mishka'));
 ['the vicomte','The vicomte','Vicomte','the viscount','Mortemart','le Vicomte de Mortemart'].forEach(t=>put(t,'vicomte'));
@@ -80,19 +80,18 @@ for(const id in P){const p=P[id],add=t=>{if(t){put(t,id);put(bare(t),id)}};
 const REAL=new Map(Object.entries({'Duc d’Enghien':'enghien','the duke':'enghien','Duke of Enghien':'enghien','Monsieur Buonaparte':'napoleon','Buonaparte':'napoleon','Buonapartes':'napoleon','Bonaparte':'napoleon','Napoleon':'napoleon','Emperor Alexander':'alexander','Dowager Empress Márya Fëdorovna':'alexander','Empress Márya Fëdorovna':'alexander','Dowager Empress':'alexander','Novosíltsev':'road','Genoa and Lucca':'road','Malta':'road'}));
 const APPX={'Vasíli Dmítrich':'denisov','Vasíli Fëdorovich':'denisov','young Bolkónski':'andrey','that Bolkónski':'andrey','Liza Meinen':'lise','little Princess Bolkónskaya':'lise','young Princess Bolkónskaya':'lise','Monsieur Pierre':'pierre','Pétrusha':'pierre','Mlle. Schérer':'anna','Annette Schérer':'anna','Annette':'anna','General Koutouzoff':'kutuzov','Princess Drubetskáya':'annamikh','Princess Anna Mikháylovna':'annamikh','Le charmant Hippolyte':'ippolit','Hélène':'elen','Borénka':'boris','Kiríl Vladímirovich':'bezukhov','Count Kiríl Vladímirovich':'bezukhov','Kiríl Vladímirovich Bezúkhov':'bezukhov','Basile':'vasili','the Englishman':'stevens','The Englishman':'stevens','Princess Márya Bolkónskaya':'marya','well-known Prince Bolkónski':'oldprince'};
 const rx=keys=>new RegExp('(^|[^\\p{L}’])('+keys.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
-const whoIs=(t,d)=>{const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
+const whoIs=(t,d)=>{if(d>=348&&/^Nik[oó]lenka$/.test(t))return 'littlen';const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
 const RTALK=rx([...LOOK.keys()]);
 const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
 /* the Epilogue's children have their aunts' and uncles' names, and Princess Marya has become a countess */
 const MARYAS=[336,342,343,344,345,346,347,348,349,350,351,352],
- FIX={349:{},348:{'Nikólenka Bolkónski':'littlen','Nikólenka':'littlen'},350:{'Nikólenka Bolkónski':'littlen','Nikólenka':'littlen'},351:{'Nikólenka':'littlen'},352:{'Nikólenka Bolkónski':'littlen','Nikólenka':'littlen','Mítenka':'mitya'}},
  NTH={345:['Natásha',4,10,'littlenat'],349:['Natásha',4,4,'littlenat'],352:['Nikólenka',1,1,'nikolai']};
 function linkBook(root,d){
   const map=new Map(LOOK),cast=(WHODAY[d]||'').split(' ');for(const t of SAME.keys())map.set(t,whoIs(t,d));for(const k in APPX)map.set(k,APPX[k]);
   for(const [t,id] of [...map])if(P[id]&&(P[id].d>d+60||P[id].cast)&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later, or “the corporal”, who could be any corporal */
   if([4,8].includes(d))map.set('Bolkónski','andrey');if(d===9){map.set('Kurágin','anatole');map.set('Anatole Kurágin','anatole')}
   map.delete('the bear');map.delete('The bear');if(d===298)map.delete('Karp');  /* a different Karp */
-  if(MARYAS.includes(d)){map.set('Márya','marya');map.set('Countess Márya','marya');if(d===345){map.set('Másha','marya');map.set('Marie','marya')}}for(const k in FIX[d]||{})map.set(k,FIX[d][k]);const nth=NTH[d],cnt={};
+  if(MARYAS.includes(d)){map.set('Márya','marya');map.set('Countess Márya','marya');if(d===345){map.set('Másha','marya');map.set('Marie','marya')}}if(d>=348)map.set('Nikólenka Bolkónski','littlen').set('Nikólenka','littlen');if(d===352)map.set('Mítenka','mitya');const nth=NTH[d],cnt={};
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
   while(tw.nextNode())if(!tw.currentNode.parentElement.closest('button'))list.push(tw.currentNode);
   for(const n of list){const s=n.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
@@ -175,7 +174,7 @@ function convo(d){
 }
 const DRAFT={};
 function ask(d){
-  const q=DAY[d]&&DAY[d].q,dr=DRAFT[d]||'';
+  const q=d>N?LASTQ:DAY[d]&&DAY[d].q,dr=DRAFT[d]||'';
   const n=g=>theirs(g,d).length;
   const label=S.share[0]==='me'?'Keep it to yourself':`Post to ${S.share.map(g=>GROUP[g].n).join(' and ')}`;
   const say=GK().filter(n).map((g,i)=>`${i?n(g):plural(n(g),'message')} in ${GROUP[g].n}`).join(', ');
@@ -225,11 +224,11 @@ function dayView(d,today){
 }
 function talkView(){
   const g=S.g,G=GROUP[g];let h='';if(!G)return `<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><h1 class="big">Talk</h1><p>You aren’t in a group yet.</p></div></section>`;
-  const hi=Math.min(S.day,LIVE?N:10),lo=LIVE?Math.max(1,hi-back+1):1;
+  const hi=Math.min(S.day,LIVE?365:10),lo=LIVE?Math.max(1,hi-back+1):1;
   for(let d=hi;d>=lo;d--){
-    const n=msgs(g,d).length,open=isRead(d)&&S.done[d];
-    h+=`<section class="paper"><div class="wrap"><div class="stack col"><div class="btns" style="justify-content:space-between;flex-wrap:nowrap;align-items:baseline"><h2><a href="#day-${d}" style="color:inherit;text-decoration:none">Day ${d}${DAY[d]?`. ${T(DAY[d].t,1)}`:''}</a></h2><span class="note" style="white-space:nowrap">${mini(d)}</span></div>
-      ${open?`<div class="msgs">${msgs(g,d).map(m=>bubble(m,g,d)).join('')||'<p class="note">Nothing here yet.</p>'}</div><form class="say" data-a="say" data-d="${d}"><label class="vh" for="say${d}">Message ${G.n} about Day ${d}</label><input id="say${d}" autocomplete="off" placeholder="Message ${G.n}"><button class="btn go">Send</button></form>`:`<div class="locked"><span class="faces">${G.m.slice(0,3).map(av).join('')}</span><span>${LIVE&&!theirs(g,d).length?`Nobody has written yet. ${isRead(d)?'Post or skip':'Read the chapter'} to join in.`:`${plural(LIVE?theirs(g,d).length:n,'message')}. ${isRead(d)?'Post or skip':'Read the chapter'} to open ${(LIVE?theirs(g,d).length:n)===1?'it':'them'}.`}</span></div><div class="btns"><button class="btn" data-a="goday" data-d="${d}">Go to Day ${d}</button></div>`}</div></div></section>`}
+    const n=msgs(g,d).length,been=d>N||isRead(d),open=been&&S.done[d];
+    h+=`<section class="paper"><div class="wrap"><div class="stack col"><div class="btns" style="justify-content:space-between;flex-wrap:nowrap;align-items:baseline"><h2><a href="#day-${d}" style="color:inherit;text-decoration:none">Day ${d}${DAY[d]?`. ${T(DAY[d].t,1)}`:d>N?'. No chapter today':''}</a></h2><span class="note" style="white-space:nowrap">${mini(d)}</span></div>
+      ${open?`<div class="msgs">${msgs(g,d).map(m=>bubble(m,g,d)).join('')||'<p class="note">Nothing here yet.</p>'}</div><form class="say" data-a="say" data-d="${d}"><label class="vh" for="say${d}">Message ${G.n} about Day ${d}</label><input id="say${d}" autocomplete="off" placeholder="Message ${G.n}"><button class="btn go">Send</button></form>`:`<div class="locked"><span class="faces">${G.m.slice(0,3).map(av).join('')}</span><span>${LIVE&&!theirs(g,d).length?`Nobody has written yet. ${been?'Post or skip':'Read the chapter'} to join in.`:`${plural(LIVE?theirs(g,d).length:n,'message')}. ${been?'Post or skip':'Read the chapter'} to open ${(LIVE?theirs(g,d).length:n)===1?'it':'them'}.`}</span></div><div class="btns"><button class="btn" data-a="goday" data-d="${d}">Go to Day ${d}</button></div>`}</div></div></section>`}
   if(lo>1)h+=`<section class="paper"><div class="wrap"><button class="btn" data-a="older">Show earlier days</button></div></section>`;
   const rd=Math.min(G.m.length,theirs(g,hi).reduce((s,m)=>s.add(m.w),new Set).size);
   return `<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><div class="stack-s"><h1 class="big">${G.n}</h1><p>${G.m.length?`${G.m.map(w=>WHO[w].n).join(', ')} and you. ${rd?`${rd} of ${G.m.length} ${rd===1?'has':'have'} written today.`:'Nobody else has written today yet.'}`:'Just you so far.'}</p></div></div></section>${paper(seg())}${h}`;
@@ -290,6 +289,7 @@ function youView(){
   `<div class="stack col"><h2>Your groups</h2>${Object.values(GROUP).map(G=>`<div class="stack-s"><h3>${G.n}</h3><div class="kv">${G.m.map(w=>`<div><span class="mem">${av(w)}<span>${WHO[w].n}<br><span class="note">${THREAD[G.th[w]]?`Following ${T(THREAD[G.th[w]].t,1)}`:'No thread yet'}</span></span></span><span class="note">${(ED[WHO[w].ed]||ED.app).s}</span></div>`).join('')}</div></div>`).join('')}<p class="note">${LIVE?(GK().length>1?'Your groups can’t see each other’s conversations.':'Only this group sees what you post here.'):'Family can’t see Friends, and Friends can’t see Family.'}</p></div>`,
   `<div class="stack col"><h2>Reminders</h2><div class="kv"><div><span>One email a day, only if I haven’t read</span><button class="chip" data-a="remind" aria-pressed="${S.remind}">${S.remind?'On':'Off'}</button></div></div></div>`,LIVE?`<div class="stack col"><h2>Recordings</h2><div class="kv"><div><span>Have the next chapter ready when I open the app<br><span class="note">Uses about 7 MB a day</span></span><button class="chip" data-a="hear" aria-pressed="${!!S.hear}">${S.hear?'On':'Off'}</button></div></div></div>`:'',LIVE?`<div class="stack-s col"><h2>On your Home Screen</h2><p>It opens like an app from there.</p><button class="btn" data-a="home">Show me how</button></div>`:'',LIVE?`<div class="stack-s col"><h2>Who can see what</h2><p>What you post goes to the groups you pick, and nobody else in the club.</p><p>Everything is kept in a private Google Sheet that belongs to ${esc(S.owner||'the person who invited you')}. Your letter, private notes and thread are scrambled before they leave this device, so nobody reads them there by accident.</p><p>Your link is your key. Anyone who has it can read and write as you, so don’t pass it on.</p></div>`:'');
 }
+const pastChecks=a=>a.length?`<div class="stack-s"><h3>What you wrote before</h3><ul class="sofar">${a.map(z=>`<li><span>${z[0]}</span><span>${linkTalk(z[1])}</span></li>`).join('')}</ul></div>`:'';
 function threadView(){
   const cur=S.thread&&THREAD[S.thread];
   const head=`<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><div class="stack-s"><h1 class="big">${cur?T(cur.t,1):'Follow one thing all year'}</h1><p>${cur?T(cur.q,1):'It’s a big book. A thread gives you something to hold.'}</p></div></div></section>`;
@@ -297,9 +297,9 @@ function threadView(){
   if(!cur)return head+paper(list);
   const seen=Math.max(top(),0),who=Object.values(GROUP).flatMap(G=>Object.entries(G.th).filter(z=>z[1]===S.thread&&WHO[z[0]]).map(z=>WHO[z[0]].n)).filter((x,i,a)=>a.indexOf(x)===i);
   const notes=Object.keys(cur.n).map(Number).filter(d=>d<=seen),own=S.lines.slice().sort((a,b)=>a.d-b.d),days=[...new Set(notes.concat(own.map(l=>l.d)))].sort((a,b)=>a-b);
-  const nexti=CHECK.findIndex((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime()),ci=nexti<0?10:nexti;
+  const nexti=CHECK.findIndex((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime()),ci=nexti<0?CHECK.length-1:nexti,past=CHECK.map((c,i)=>[c.split(' ')[0],i<ci&&S.checks[i]]).filter(z=>z[1]);
   return head+paper(`<div class="stack-s col"><h2>So far</h2>${days.length?`<ul class="sofar">${days.map(d=>`<li><a href="#day-${d}" class="link" style="padding:.1rem 0">Day ${d}</a><span>${notes.includes(d)?T(cur.n[d]):''}${own.filter(l=>l.d===d).map(l=>`<span class="quote" style="display:block;margin-top:.35rem">${linkTalk(l.x)}</span>`).join('')}</span></li>`).join('')}</ul>`:'<p>Your first note turns up when you’ve read a chapter it appears in.</p>'}<button class="btn" data-a="addline" data-d="${Math.min(Math.max(seen,1),S.day)}">Add a line of your own</button></div>`,
-    `<div class="stack col"><h2>Check-in, ${CHECK[ci]}</h2><p>Look back over the month. What do you see in this thread now that you didn’t on the first day?</p><label class="vh" for="chk">Your check-in</label><textarea id="chk" data-i="${ci}" placeholder="You can start early and come back.">${esc(S.checks[ci]||'')}</textarea>${who.length?`<p class="note">${who.join(' and ')} ${who.length>1?'are':'is'} following this one too.</p>`:''}</div>`,list);
+    `<div class="stack col"><h2>Check-in, ${CHECK[ci]}</h2><p>${ci>10?'Look back over the year. What changed, them or you?':'Look back over the month. What do you see in this thread now that you didn’t on the first day?'}</p><label class="vh" for="chk">Your check-in</label><textarea id="chk" data-i="${ci}" placeholder="You can start early and come back.">${esc(S.checks[ci]||'')}</textarea>${who.length?`<p class="note">${who.join(' and ')} ${who.length>1?'are':'is'} following this one too.</p>`:''}${pastChecks(past)}</div>`,list);
 }
 const seal=`<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3c9 0 14 6 22 9s16 5 19 14-1 16 2 25 5 17-2 25-15 7-22 14-12 9-21 8-14-7-23-9S9 83 7 74s2-15-1-24S4 32 11 25s15-7 22-13S41 3 50 3z" fill="#8c1e2e"/><circle cx="50" cy="50" r="31" fill="none" stroke="#5f121e" stroke-width="3"/><text x="50" y="63" text-anchor="middle" font-family="Commissioner,sans-serif" font-weight="700" font-size="36" fill="#5f121e">27</text></svg>`;
 const envelope=(cls,to)=>`<div class="desk"><div class="env ${cls}"><svg viewBox="0 0 162 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 81 58 162 0" fill="none" stroke="#c9c9c2" stroke-width="1"/><path d="M0 100 62 44M162 100 100 44" fill="none" stroke="#dcdcd5" stroke-width="1"/></svg>${seal}<span class="to">${to}</span></div></div>`;
@@ -311,14 +311,21 @@ function letterView(){
     <div class="desk"><div class="letterpaper"><label class="vh" for="letter">Your letter</label><textarea id="letter" placeholder="Dear me,">${esc(DRAFT.letter||'')}</textarea></div></div>
     <div class="btns"><button class="btn go" data-a="seal" id="sealbtn"${(DRAFT.letter||'').trim()?'':' disabled'}>Seal it</button><a class="link" href="#today">Not now</a></div></div>`);
 }
+const LASTQ='Which of them would you like to have at dinner tonight?';
 function lastDay(){
-  const L=S.letter,txt=L?L.x:SAMPLE_LETTER,mine=S.mine.slice().sort((a,b)=>a.d-b.d||(LIVE?a.ts-b.ts:a.id-b.id));
-  const msgN=mine.length;
-  return `<section class="wall v5">${bar(long(365))}<div class="hero2">${wallrow(['wanderer'],1)}<div class="wrap head"><div class="num w3">365</div><div class="txt"><h1>You read War and Peace</h1><p class="sub">No chapter today.</p></div></div></div></section>`+paper(
+  const L=S.letter,txt=L?L.x:SAMPLE_LETTER,mine=S.mine.slice().sort((a,b)=>a.d-b.d||(LIVE?a.ts-b.ts:a.id-b.id)),left=due().length;
+  const list=(a,f)=>`<ul class="sofar">${a.map(f).join('')}</ul>`,said=m=>`<li><span>Day ${m.d}</span><span>${linkTalk(m.x)}<br><span class="note">${m.g[0]==='me'?'Private note':m.g.filter(g=>GROUP[g]).map(g=>GROUP[g].n).join(' and ')}</span></span></li>`;
+  const month=m=>fmt(Math.min(m.d,365),{month:'long'}),wrote=!mine.length?'<p>You kept it all to yourself. That’s allowed.</p>':mine.length<16?list(mine,said):`<div>${[...new Set(mine.map(month))].map(n=>[n,mine.filter(m=>month(m)===n)]).map(([n,a])=>`<details class="clan"><summary>${n} <span>${a.length}</span></summary>${list(a,said)}</details>`).join('')}</div>`;
+  const kept=S.lines.slice().sort((a,b)=>a.d-b.d),checks=CHECK.map((c,i)=>[c.split(' ')[0],i<11&&S.checks[i]]).filter(z=>z[1]);
+  return `<section class="wall v5">${bar(long(365))}<div class="hero2">${wallrow(['wanderer'],1)}<div class="wrap head"><div class="num w3">365</div><div class="txt"><h1>${left?'The last day of the year':'You read War and Peace'}</h1><p class="sub">No chapter today.</p></div></div></div></section>`+paper(
+  left?`<div class="stack col">${catchUp(false)}<p class="note">There isn’t a deadline. It’ll all still be here in January.</p></div>`:'',
   LIVE&&!L?'':`<div class="stack col"><h2>A letter for you</h2>${S.opened?`<div class="desk"><div class="letterpaper in"><p class="txt">${esc(txt)}</p></div></div>${L?'':'<p class="note">This is a sample. Go to the first day in the demo strip above, write your own, and it will be here.</p>'}`:`<p>You wrote it ${LIVE?'at the start':'on January 1'} and sealed it.</p>${envelope('','Open December 31, 2027')}<div class="btns" style="justify-content:center"><button class="btn go" data-a="open">Open it</button></div>`}</div>`,
-  `<div class="stack col"><h2>Your year</h2><div class="stat"><b>${N}</b><span>chapters, ${hm(Math.round(PLAN.reduce((t,p)=>t+p[2],0)/S.wpm))} of reading</span><b>${msgN}</b><span>things you wrote down</span><b>${LIVE?LEC.length:52}</b><span>Sunday lectures</span></div></div>`,
-  `<div class="stack col"><h2>Everything you wrote</h2>${LIVE?'':'<p>In the finished app this becomes a small book you can print, one page for each day you wrote something.</p>'}<ul class="sofar">${mine.map(m=>`<li><span>Day ${m.d}</span><span>${linkTalk(m.x)}<br><span class="note">${m.g[0]==='me'?'Private note':m.g.filter(g=>GROUP[g]).map(g=>GROUP[g].n).join(' and ')}</span></span></li>`).join('')}</ul></div>`,
-  S.thread?`<div class="stack-s col"><h2>Your thread: ${T(THREAD[S.thread].t,1)}</h2><p>One last check-in. Go back to what you thought in January. What changed, them or you?</p><a class="btn" href="#thread">Open your thread</a></div>`:'');
+  GK().length?`<div class="col">${S.done[365]?convo(365):ask(365)}</div>`:'',
+  `<div class="stack col"><h2>Your year</h2><div class="stat"><b>${N-left}</b><span>chapters, ${hm(Math.round(PLAN.reduce((t,p,i)=>t+(left&&!isRead(i+1)?0:p[2]),0)/S.wpm))} of reading</span><b>${mine.length}</b><span>${mine.length===1?'thing':'things'} you wrote down</span><b>${LIVE?LEC.length:52}</b><span>Sunday lectures</span><b>584</b><span>million miles, once around the sun</span></div></div>`,
+  `<div class="stack col"><h2>Everything you wrote</h2>${LIVE?'':'<p>In the finished app this becomes a small book you can print, one page for each day you wrote something.</p>'}${wrote}${kept.length?`<h2 style="margin-top:1rem">Lines you kept</h2>${list(kept,l=>`<li><a class="link" style="padding:.1rem 0" href="#day-${l.d}">Day ${l.d}</a><span>${linkTalk(l.x)}</span></li>`)}`:''}</div>`,
+  S.thread?`<div class="stack col"><h2>Your thread: ${T(THREAD[S.thread].t,1)}</h2>${pastChecks(checks)}<p>One last check-in. What changed, them or you?</p><div class="btns"><a class="btn" href="#thread">Open your thread</a></div></div>`:'',
+  `<div class="stack-s col"><h2>If you have a few more minutes</h2><div class="rows">${['afterward','whatnext'].filter(k=>PG[k]).map(row).join('')}</div></div>`,
+  `<div class="stack col"><h2>Tomorrow’s January 1</h2><p class="lead">It’ll be a July evening in Petersburg, in 1805. ${T('{anna}’s got a cough. {vasili}')} is the first to arrive.</p><div class="then">${fig('talleyrand','The first picture of the year.')}</div><div class="btns"><button class="btn go" data-a="goday" data-d="1">Go back to Day 1</button></div></div>`);
 }
 // anything marked with a later day (or, with data-to, an earlier one) is taken out before the page is drawn
 const upTo=h=>{if(!/data-d=/.test(h))return h;const t=document.createElement('template'),n=Math.max(top(),1);t.innerHTML=h;t.content.querySelectorAll('[data-d]:not([data-a])').forEach(e=>{if(+e.dataset.d>n||(e.dataset.to&&top()>+e.dataset.to))e.remove();else{e.removeAttribute('data-d');e.removeAttribute('data-to')}});return t.innerHTML};
