@@ -123,10 +123,16 @@ const lecMin=l=>Math.max(3,Math.round(JSON.stringify(l.b).replace(/<[^>]+>/g,' '
 const row=k=>`<a class="row" href="#page-${k}">${thumb(k)}<span><b>${T(PG[k].t,1)}</b><span class="note">${KIND[PG[k].k]}, ${pgMin(k)} min</span></span></a>`;
 const lrow=l=>`<a class="row" href="#${l.id}"><img class="th" src="${src(l.pic)}" alt=""><span><b>${T(l.t,1)}</b><span class="note">Sunday, ${l.date}. ${lecMin(l)} min</span></span></a>`;
 const you=`<a class="me" href="#you" aria-label="You: edition, groups and settings">You</a>`;
+/* every page that isn't one of the four tabs gets this instead, and it stays put while you scroll: one step back on the left, all the way out on the right */
+const CROSS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></svg>';
+const placeName=h=>{const m=h.match(/^(day|read)-(\d+)$/),k=h.slice(5);if(m)return m[1]==='read'?'the chapter':+m[2]===S.day?'today':`Day ${m[2]}`;
+  if(h.startsWith('who-')&&P[h.slice(4)])return cap(nameOf(h.slice(4),1));if(h.startsWith('page-')&&PG[k]){const t=T(PG[k].t,1);return t.length<27?t:'the last page'}
+  return h.startsWith('lecture-')?'the lecture':{talk:'Talk',explore:'Explore',plan:'Plan',thread:'your thread',letter:'your letter',you:'your page'}[h]||'today'};
+const lbar=()=>`<div class="lbar"><div class="wrap"><button class="lb" data-a="out1"><span aria-hidden="true">‹</span><span>Back to ${placeName(NAV.n?NAV.l[NAV.n-1].h:above(hNow()))}</span></button><button class="xb" data-a="out" aria-label="Close">${CROSS}</button></div></div>`;
 const bar=(l)=>`<div class="bar wrap${l?'':' plain'}"><a class="brand" href="#today">War and Peace, 2027</a>${l?`<span class="when">${l}</span>`:''}${you}</div>`;
 function hero(d,o={}){
   const a=DAY[d],w=WALL[d]||[],v=volOf(d),[p,c]=PLAN[d-1],pl=v===5?`Epilogue, Part ${NUM[PARTS[p][1]]}`:`${VT[v]}, Part ${NUM[PARTS[p][1]]}`;
-  return `<section class="wall v${v}">${bar(o.when||long(d))}<div class="hero2">${w.length?wallrow(w,1):''}<div class="wrap head"><div class="num${d>99?' w3':d>9?' w2':''}"><span class="vh">Day </span>${d}</div><div class="txt"><h1>${a?T(a.t,1):`Day ${d}`}</h1><p class="sub">${pl}</p></div></div></div></section>`;
+  return `${o.out?lbar():''}<section class="wall v${v}">${o.out?`<div class="wrap kick"><p>${o.when}</p></div>`:bar(o.when||long(d))}<div class="hero2">${w.length?wallrow(w,1):''}<div class="wrap head"><div class="num${d>99?' w3':d>9?' w2':''}"><span class="vh">Day </span>${d}</div><div class="txt"><h1>${a?T(a.t,1):`Day ${d}`}</h1><p class="sub">${pl}</p></div></div></div></section>`;
 }
 const label=(k,extra)=>{const p=PIC[k],n=extra||p.n;return `<b>${p.a||'Tolstoy Museum'}</b>${T(p.t,1)}${n?`<span class="say2">${T(n,1)}</span>`:''}`};
 const fig=(k,extra,big)=>{const p=PIC[k],d=DIM[k]||[1,1];return `<figure class="work${p.p?' print':''}" style="--r:${(d[0]/d[1]).toFixed(3)}"><button data-a="look" data-k="${k}"${extra?` data-n="${esc(extra)}"`:''} aria-label="Look closer: ${esc(T(p.t,1))}"><img src="${src(k)}" alt="${esc(T(p.t,1))}"${big?'':' loading="lazy"'}></button><figcaption>${label(k,extra)}</figcaption></figure>`};
@@ -221,7 +227,7 @@ function dayView(d,today){
   const intro=`<div class="stack-l col">${a&&!r?`<p class="lead">${T(a.b)}</p>`:''}${readBlock(d)}${r?'':whoRow(d)}</div>`;
   const after=r?(dn?(a?`<div class="two"><div class="stack-l"><div class="stack-s"><h2>After you’ve read</h2><p class="lead">${T(a.a)}</p>${then(d)}</div>${whoRow(d)}</div><div>${convo(d)}</div></div>`:convo(d)):`<div class="two"><div class="stack-s"><h2>After you’ve read</h2><p class="lead">${a?T(a.a):'The note for this day isn’t written yet.'}</p>${then(d)}</div><div>${ask(d)}</div></div>`):`<div class="locked"><span class="faces">${faces().map(av).join('')}</span><span>${(()=>{const n=new Set(GK().flatMap(g=>theirs(g,d).map(m=>LIVE?m.id:m.g+m.i))).size;return n?`${plural(n,'message')} waiting for you after the chapter.`:'The conversation opens after you’ve read.'})()}</span></div>`;
   const nx=d<S.day&&r&&dn&&due()[0]?`<div class="btns"><button class="btn go" data-a="goday" data-d="${due()[0]}">Next up: Day ${due()[0]}, ${mins(due()[0])} min</button></div>`:'';
-  return hero(d,{when})+(LIVE&&today?paper(readyCard()):'')+(late?paper(catchUp(false)):'')+paper(intro)+paper(nx?after+`<div style="margin-top:1.75rem">${nx}</div>`:after)+
+  return hero(d,{when,out:/^day-/.test(hNow())})+(LIVE&&today?paper(readyCard()):'')+(late?paper(catchUp(false)):'')+paper(intro)+`<div id="after"></div>`+paper(nx?after+`<div style="margin-top:1.75rem">${nx}</div>`:after)+
     paper(lec?`<div class="col">${lecCard(lec)}</div>`:'',d===1?`<div class="two">${letterCard()}${threadCard(d)||'<div></div>'}</div>`:threadCard(d)?`<div class="col">${threadCard(d)}</div>`:'',r&&further(d)?`<div class="col">${further(d)}</div>`:'',r&&d===N?`<div class="stack-s col"><h2>${S.day>N?'There’s one more page':'Come back tomorrow'}</h2><p>${S.day>N?'':'There’s no chapter. '}There’s one last question${S.letter?', and your letter opens':''}.</p>${S.day>N?'<div class="btns"><a class="btn go" href="#today">Go to the last day</a></div>':''}</div>`:'');
 }
 function talkView(){
@@ -284,7 +290,7 @@ function planView(){
 }
 function youView(){
   const e=ED[S.ed];
-  return `<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><h1 class="big">You</h1></div></section>`+paper(
+  return `${lbar()}<section class="wall v${volOf(S.day)}"><div class="wrap" style="padding-block:.4rem 1.6rem"><h1 class="big">You</h1></div></section>`+paper(
   `<div class="stack col"><h2>Your edition</h2><div class="where"><b>${e.t}</b>${cap(e.by)}${e.y?`, ${e.y}`:''}</div><p>Every name in the app follows your edition. ${T('{P:andrey}')} is yours${S.ed==='maude'?'':`, though someone in your groups may write ${T('{=andrey@maude}')}`}. Tap any spelling and it’s the same man.</p><button class="btn" data-a="editions">Change edition</button></div>`,
   `<div class="stack col"><h2>Your reading pace</h2><p>All the times in the app use this. The average reader does about 240 words a minute.</p><div class="step"><button data-a="wpm" data-n="-10" aria-label="Slower">−</button><b style="min-width:9.5rem;text-align:center">${S.wpm} words a minute</b><button data-a="wpm" data-n="10" aria-label="Faster">+</button></div><button class="btn" data-a="timeme">Time me</button></div>`,
   `<div class="stack col"><h2>Your year</h2><div class="rows"><a class="row" href="#thread" style="grid-template-columns:1fr"><span><b>${S.thread?`Thread: ${T(THREAD[S.thread].t,1)}`:'Choose a thread'}</b><span class="note">${S.thread?`Next check-in ${CHECK.find((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime())||'done'}`:'One person or idea to watch for all year'}</span></span></a><a class="row" href="#letter" style="grid-template-columns:1fr"><span><b>${S.letter?'Your sealed letter':'Write your sealed letter'}</b><span class="note">${S.letter?'Opens December 31':'It’s not too late'}</span></span></a></div></div>`,
@@ -294,7 +300,7 @@ function youView(){
 const pastChecks=a=>a.length?`<div class="stack-s"><h3>What you wrote before</h3><ul class="sofar">${a.map(z=>`<li><span>${z[0]}</span><span>${linkTalk(z[1])}</span></li>`).join('')}</ul></div>`:'';
 function threadView(){
   const cur=S.thread&&THREAD[S.thread];
-  const head=`<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><div class="stack-s"><h1 class="big">${cur?T(cur.t,1):'Follow one thing all year'}</h1><p>${cur?T(cur.q,1):'It’s a big book. A thread gives you something to hold.'}</p></div></div></section>`;
+  const head=`${lbar()}<section class="wall v${volOf(S.day)}"><div class="wrap" style="padding-block:.4rem 1.6rem"><div class="stack-s"><h1 class="big">${cur?T(cur.t,1):'Follow one thing all year'}</h1><p>${cur?T(cur.q,1):'It’s a big book. A thread gives you something to hold.'}</p></div></div></section>`;
   const list=`<div class="stack-s col"><h2>${cur?'Other threads':'The threads'}</h2><div class="opts">${Object.keys(THREAD).filter(k=>k!==S.thread).map(k=>`<button data-a="thread" data-t="${k}"><b>${T(THREAD[k].t,1)}</b><span class="note">${T(THREAD[k].q,1)}</span></button>`).join('')}</div></div>`;
   if(!cur)return head+paper(list);
   const seen=Math.max(top(),0),who=Object.values(GROUP).flatMap(G=>Object.entries(G.th).filter(z=>z[1]===S.thread&&WHO[z[0]]).map(z=>WHO[z[0]].n)).filter((x,i,a)=>a.indexOf(x)===i);
@@ -307,7 +313,7 @@ const seal=`<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="
 const envelope=(cls,to)=>`<div class="desk"><div class="env ${cls}"><svg viewBox="0 0 162 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 81 58 162 0" fill="none" stroke="#c9c9c2" stroke-width="1"/><path d="M0 100 62 44M162 100 100 44" fill="none" stroke="#dcdcd5" stroke-width="1"/></svg>${seal}<span class="to">${to}</span></div></div>`;
 let justSealed=false;
 function letterView(){
-  const head=t=>`<section class="wall v${volOf(S.day)}">${bar('')}<div class="wrap" style="padding-block:.4rem 1.6rem"><h1 class="big">${t}</h1></div></section>`;
+  const head=t=>`${lbar()}<section class="wall v${volOf(S.day)}"><div class="wrap" style="padding-block:.4rem 1.6rem"><h1 class="big">${t}</h1></div></section>`;
   if(S.letter){const a=justSealed;justSealed=false;return head('Sealed until December 31')+paper(`<div class="stack-l col">${envelope(a?'in':'','Open December 31, 2027')}<div class="btns" style="justify-content:center"><a class="btn go" href="#today">Back to today</a><button class="link" data-a="unseal">Break the seal and start again</button></div></div>`)}
   return head('To me, on December 31')+paper(`<div class="stack-l col"><div class="stack-s"><p class="lead">${LIVE?'You won’t see this again until the last day. It’s scrambled before it leaves your device, so nobody else will come across it.':'Nobody else can read this, and you can’t either until the last day.'}</p><ul class="prose" style="padding:0"><li class="note">What do you expect from this book?</li><li class="note">What would you like this year to be?</li><li class="note">What should you ask yourself in December?</li></ul></div>
     <div class="desk"><div class="letterpaper"><label class="vh" for="letter">Your letter</label><textarea id="letter" placeholder="Dear me,">${esc(DRAFT.letter||'')}</textarea></div></div>
@@ -333,13 +339,13 @@ function lastDay(){
 const upTo=h=>{if(!/data-d=/.test(h))return h;const t=document.createElement('template'),n=Math.max(top(),1);t.innerHTML=h;t.content.querySelectorAll('[data-d]:not([data-a])').forEach(e=>{if(+e.dataset.d>n||(e.dataset.to&&top()>+e.dataset.to))e.remove();else{e.removeAttribute('data-d');e.removeAttribute('data-to')}});return t.innerHTML};
 function pageView(k){
   const p=PG[k];if(!p)return dayView(S.day,1);
-  return `<section class="wall v${volOf(S.day)}">${bar(`${KIND[p.k]}, ${pgMin(k)} min`)}<div class="wrap" style="padding-block:.6rem 1.4rem"><div class="col"><div class="stack-s"><h1 class="big">${T(p.t,1)}</h1><p class="lead">${T(p.s,1)}</p></div></div></div>${SHOW[k]?wallrow(SHOW[k],1)+'<div style="height:1.6rem"></div>':''}</section>`+
+  return `${lbar()}<section class="wall v${volOf(S.day)}"><div class="wrap" style="padding-block:.6rem 1.4rem"><div class="col"><div class="stack-s"><p>${KIND[p.k]}, ${pgMin(k)} min</p><h1 class="big">${T(p.t,1)}</h1><p class="lead">${T(p.s,1)}</p></div></div></div>${SHOW[k]?wallrow(SHOW[k],1)+'<div style="height:1.6rem"></div>':''}</section>`+
   paper(`<div class="prose">${p.b.filter(s=>!s[2]||s[2]<=top()).map(s=>`<section>${s[0]?`<h2>${T(s[0],1)}</h2>`:''}${T(upTo(s[1]))}</section>`).join('')}</div>`,
   `<div class="two"><div class="prose src stack-s"><h2>Where this comes from</h2><ul>${p.src.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul></div><div class="stack-s"><h2>Nearby</h2><div class="rows">${p.x.filter(x=>PG[x]&&PG[x].d<=Math.max(top(),1)).map(row).join('')}</div></div></div>`);
 }
 function lecView(id){
   const l=LEC.find(z=>z.id===id);if(!l)return dayView(S.day,1);
-  return `<section class="wall v${volOf(l.at)}">${bar(`Sunday, ${l.date}`)}<div class="wrap" style="padding-block:.6rem 1.4rem"><div class="stack-s col"><p>Sunday lecture, ${lecMin(l)} min</p><h1 class="big">${T(l.t,1)}</h1><p class="lead">${T(l.s,1)}</p></div></div>${wallrow(SHOW[id]||[l.pic],1)}<div style="height:1.6rem"></div></section>`+
+  return `${lbar()}<section class="wall v${volOf(l.at)}"><div class="wrap" style="padding-block:.6rem 1.4rem"><div class="stack-s col"><p>Sunday lecture, ${l.date}. ${lecMin(l)} min</p><h1 class="big">${T(l.t,1)}</h1><p class="lead">${T(l.s,1)}</p></div></div>${wallrow(SHOW[id]||[l.pic],1)}<div style="height:1.6rem"></div></section>`+
   paper(`<div class="prose lead">${l.b.map(s=>`<section>${s[0]?`<h2>${T(s[0],1)}</h2>`:''}${T(s[1])}</section>`).join('')}</div>`,`<div class="stack col"><h2>Take this to your groups</h2><p class="q">${T(l.ask)}</p><button class="btn go" data-a="goday" data-d="${Math.min(l.at,S.day)}">Go to Day ${l.at}</button></div>`,`<div class="stack-s col"><h2>Go further</h2><div class="rows">${l.x.filter(x=>PG[x]&&PG[x].d<=Math.max(top(),1)).map(row).join('')}</div>${l.src?`<div class="prose src"><h2 style="margin-top:1.4rem">Where this comes from</h2><ul>${l.src.map(z=>`<li><a href="${esc(z[1])}" target="_blank" rel="noopener">${z[0]}</a></li>`).join('')}</ul></div>`:''}</div>`);
 }
 /* by the fall somebody like Pierre has two hundred lines: show the last few, and fold the rest away by volume */
@@ -351,7 +357,7 @@ function personView(id){
   const p=P[id];if(!p)return exploreShell();
   const so=p.so.filter(s=>s[0]<=top());
   const forms=namesTable(id);
-  return `<section class="wall v${volOf(S.day)}">${bar('People')}<div class="wrap" style="padding-block:.6rem 1.9rem"><div style="display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1.3rem;align-items:center"><div style="--ibg:var(--wall)">${icon(p.ic)}</div><div class="stack-s"><h1 class="big">${esc(cap(fullOf(id)))}</h1><p>${T(roOf(id,top()),1)}</p></div></div>${p.ob?`<p class="tomb">${T(p.ob,1)}</p>`:''}</div>${FACE[id]?wallrow(FACE[id],1)+'<div style="height:1.6rem"></div>':''}</section>`+paper(
+  return `${lbar()}<section class="wall v${volOf(S.day)}"><div class="wrap" style="padding-block:.9rem 1.9rem"><div style="display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1.3rem;align-items:center"><div style="--ibg:var(--wall)">${icon(p.ic)}</div><div class="stack-s"><h1 class="big">${esc(cap(fullOf(id)))}</h1><p>${T(roOf(id,top()),1)}</p></div></div>${p.ob?`<p class="tomb">${T(p.ob,1)}</p>`:''}</div>${FACE[id]?wallrow(FACE[id],1)+'<div style="height:1.6rem"></div>':''}</section>`+paper(
     `<div class="two"><div class="stack-s"><h2>What you know so far</h2>${so.length?daysList(so,s=>s[0],s=>`<li><a class="link" style="padding:.1rem 0" href="#day-${s[0]}">Day ${s[0]}</a><span>${T(s[1])}</span></li>`):'<p>You haven’t met yet.</p>'}${p.re?`<p style="margin-top:1rem">${p.re}</p>${p.src?`<p class="note">Source: ${p.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p>`:''}`:''}</div><div class="stack-l">${tiesBlock(id)}</div></div>`,
     `<div class="stack-s col"><h2>${p.thing?'In other editions':'The same person, everywhere'}</h2>${p.say?`<p>Say it: ${p.say}</p>`:''}${forms}${p.ru?`<p class="note">In Russian: <span lang="ru">${p.ru}</span></p>`:''}</div>`,
     id==='dolokhov'&&top()>=9?`<div class="col rows">${row('dolokhovs')}</div>`:(p.rows||[]).some(x=>PG[x]&&PG[x].d<=Math.max(top(),1))?`<div class="stack-s col"><h2>Go further</h2><div class="rows">${p.rows.filter(x=>PG[x]&&PG[x].d<=Math.max(top(),1)).map(row).join('')}</div></div>`:'',THREAD[id]&&S.thread!==id?`<div class="stack-s col"><h2>Follow ${T('{'+id+'}',1)} all year</h2><button class="btn" data-a="thread" data-t="${id}">Make this my thread</button></div>`:'');
@@ -370,50 +376,90 @@ function readerView(d){
   RD=d;const t=TEXT[d];if(!t&&LIVE){fetch(`text/${d}.html`).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{TEXT[d]=x;if(location.hash==='#read-'+d)render()}).catch(()=>{const p=$('#opening');if(p)p.innerHTML=`The chapter didn’t load. <button class="link" data-a="again">Try again</button>`});return `<section class="paper"><div class="wrap"><p class="lead" id="opening" style="padding-block:4rem">Opening Day ${d}…</p></div></section>`}if(!t)return dayView(d);
   let i=0;const h=t.replace(/<fn n="([^"]*)">/g,(m,n)=>`<button class="fn" data-a="fn" data-n="${n}" aria-label="Translation">${++i}</button>`);
   const [pi,c]=PLAN[d-1],v=PARTS[pi];
-  return `<div class="v${v[0]}"><div class="rbar"><div class="wrap"><button class="link" data-a="back">Close</button><span class="mid">Day ${d}<span id="left">, ${mins(d)} min</span></span><span class="rb">${LIVE&&files(d).length?`<button data-a="pp" data-d="${d}" aria-label="Listen while you read" class="ppr">${PLAY}</button>`:''}<button data-a="size" aria-label="Text size">Aa</button></span></div><div class="prog" id="prog"></div></div>
+  return `<div class="v${v[0]}"><div class="rbar"><div class="wrap"><button class="lb" data-a="back"><span aria-hidden="true">‹</span><span>Back</span></button><span class="mid">Day ${d}<span id="left">, ${mins(d)} min</span></span><span class="rb">${LIVE&&files(d).length?`<button data-a="pp" data-d="${d}" aria-label="Listen while you read" class="ppr">${PLAY}</button>`:''}<button data-a="size" aria-label="Text size">Aa</button></span></div><div class="prog" id="prog"></div></div>
   <div class="bookpage"><article class="book" id="book" lang="en" style="--fs:${S.fs}px"><p class="vh">${VT[v[0]]}, Part ${NUM[v[1]]}, Chapter ${c}</p>${h}</article>
   <div class="endcap stack">${isRead(d)?`<a class="btn" href="#day-${d}">Back to Day ${d}</a>`:`<button class="btn go" data-a="readdone" data-d="${d}">I’ve read it</button>`}<p class="note">Text: Louise and Aylmer Maude, in the Standard Ebooks edition.</p></div></div></div>`;
 }
-function onScroll(){const b=$('#book');if(!b)return;const r=b.getBoundingClientRect(),f=Math.min(1,Math.max(0,(innerHeight*.75-r.top)/r.height)),p=$('#prog'),l=$('#left');p.style.transform=`scaleX(${f})`;const m=Math.ceil(words(RD)/S.wpm*(1-f));l.textContent=f>.985?', the end':`, ${Math.max(1,m)} min left`}
+/* put the phone down in the middle of a chapter, and it opens there next time */
+const ATK=KEY+'-at';let atT=0;
+const place=()=>{try{return JSON.parse(localStorage.getItem(ATK)||'null')}catch(e){return null}},unplace=d=>{const p=place();if(p&&p.d===d)try{localStorage.removeItem(ATK)}catch(e){}};
+function putPlace(){const b=$('#book');if(!b)return;const r=b.getBoundingClientRect(),f=(60-r.top)/r.height;try{localStorage.setItem(ATK,JSON.stringify({d:RD,f:+f.toFixed(4)}))}catch(e){}}
+function resume(d){const p=place(),b=$('#book');if(!b||!p||p.d!==d||p.f<.05||p.f>.93)return false;const r=b.getBoundingClientRect();scrollTo(0,r.top+scrollY+p.f*r.height-60);toast('You’re back where you stopped',()=>scrollTo(0,0),'Start over');return true}
+function onScroll(){const b=$('#book');if(!b)return;clearTimeout(atT);atT=setTimeout(putPlace,400);const r=b.getBoundingClientRect(),f=Math.min(1,Math.max(0,(innerHeight*.75-r.top)/r.height)),p=$('#prog'),l=$('#left');p.style.transform=`scaleX(${f})`;const m=Math.ceil(words(RD)/S.wpm*(1-f));l.textContent=f>.985?', the end':`, ${Math.max(1,m)} min left`}
 
 /* ---------- sheets ---------- */
-let lastFocus=null;
-function sheet(html,label){closeSheet(1);noToast();lastFocus=document.activeElement;const v=document.createElement('div');v.className='veil v'+volOf(S.day);v.innerHTML=`<div class="sheet stack" role="dialog" aria-modal="true" aria-label="${esc(label)}">${html}</div>`;document.body.append(v);document.documentElement.style.overflow='hidden';const f=$('.x',v)||$('button',v);f&&f.focus({preventScroll:true});return v}
-function closeSheet(q){const v=$('.veil');if(!v)return;v.remove();document.documentElement.style.overflow='';if(!q&&lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})}
-const X=`<button class="x" data-a="close">Close</button>`;
+function sheet(html,label){
+  const last=document.activeElement;closeSheet(1);noToast();const v=document.createElement('div');v.className='veil v'+volOf(S.day);v.last=last;
+  v.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><button class="xb x" data-a="close" aria-label="Close">${CROSS}</button><div class="sbody stack">${html}</div></div>`;
+  document.body.append(v);document.documentElement.style.overflow='hidden';$('.x',v).focus({preventScroll:true});tidy();return v}
+function closeSheet(q){
+  const v=$('.veil');if(!v)return;v.remove();
+  if(!q&&v.under){document.body.append(v.under);$('.x',v.under).focus({preventScroll:true})}
+  else{document.documentElement.style.overflow='';if(!q&&v.last&&v.last.isConnected)v.last.focus({preventScroll:true})}
+  tidy()}
 function personSheet(id,ctx){
   const p=P[id],lim=ctx?Math.max(top(),ctx-1):top(),so=p.so.filter(s=>s[0]<=lim).slice(-3);
   const mine=nameOf(id,1),q=now(id),others=[...new Set(EDK.flatMap((e,i)=>q.n[i]?[(p.pre||'')+q.n[i]]:[]))].filter(n=>n!==mine&&bare(n)!==bare(mine));
   const uniq=[...new Map(others.map(n=>[bare(n),n])).values()];
   const eds=n=>EDK.filter((e,i)=>q.n[i]&&bare((p.pre||'')+q.n[i])===bare(n)&&!(q.n[i]==='the bear')).map(e=>ED[e].s).join(', ');
-  sheet(`<div class="top"><div class="pcard">${obj(id,p.ic==='frame')}<div class="stack-s"><p class="name">${esc(cap(mine))}</p><p class="note">${T(roOf(id,lim),1)}</p></div></div>${X}</div>
+  sheet(`<div class="top"><div class="pcard">${obj(id,p.ic==='frame')}<div class="stack-s"><p class="name">${esc(cap(mine))}</p><p class="note">${T(roOf(id,lim),1)}</p></div></div></div>
     ${so.length?`<ul class="sofar">${so.map(s=>`<li><span>Day ${s[0]}</span><span>${T(s[1],1)}</span></li>`).join('')}</ul>`:`<p>${ctx&&p.d>=ctx?'You’re meeting now.':'You haven’t met yet.'}</p>`}
     ${FACE[id]?`<div class="strip">${FACE[id].map(f=>`<button data-a="look" data-k="${f[0]}"${f[1]?` data-n="${esc(f[1])}"`:''} aria-label="${esc(T(PIC[f[0]].t,1))}"><img src="${src(f[0])}" alt=""></button>`).join('')}</div>`:''}
     ${uniq.length||p.al.length?`<div class="stack-s"><h3>Also called</h3><ul class="alias">${uniq.map(n=>`<li><b>${esc(cap(n))}</b><span>${eds(n)}</span></li>`).join('')}${p.al.map(a=>`<li><b>${esc(a[0])}</b><span>${cap(T(a[1],1))}</span></li>`).join('')}</ul></div>`:''}
     <div class="btns">${p.say?`<span class="note" style="flex-basis:100%">Say it: ${p.say}</span>`:''}<a class="btn" href="#who-${id}" data-a="closego">More about ${esc(id==='andrey'||id==='vasili'||id==='ippolit'||id==='anatole'||id==='marya'?nameOf(id,1):nameOf(id))}</a></div>`,mine);
 }
-function look(k,extra){const p=PIC[k],v=sheet(`<div class="top"><p class="lab2">${label(k,extra)}</p>${X}</div><img class="full" src="${src(k)}" alt="${esc(T(p.t,1))}"><p class="note">Image: <a href="${p.u?'https://commons.wikimedia.org/?curid='+p.u:SRC[p.s][1]}" target="_blank" rel="noopener">${p.u?'Wikimedia Commons':SRC[p.s][0]}</a></p>`,T(p.t,1));v.classList.add('wide')}
-function peek(k){const p=PG[k];sheet(`<div class="top"><h2>${T(p.t,1)}</h2>${X}</div>${p.pic?`<div style="display:grid;grid-template-columns:7rem 1fr;gap:1rem;align-items:start">${img(p.pic,'')}<p>${T(p.s,1)}</p></div>`:`<p>${T(p.s,1)}</p>`}<div class="btns"><a class="btn" href="#page-${k}" data-a="closego">Read more, ${pgMin(k)} min</a></div>`,T(p.t,1))}
+function look(k,extra){const p=PIC[k],under=$('.veil');if(under)under.remove();const v=sheet(`<div class="top"><p class="lab2">${label(k,extra)}</p></div><img class="full" src="${src(k)}" alt="${esc(T(p.t,1))}"><p class="note">Image: <a href="${p.u?'https://commons.wikimedia.org/?curid='+p.u:SRC[p.s][1]}" target="_blank" rel="noopener">${p.u?'Wikimedia Commons':SRC[p.s][0]}</a></p>`,T(p.t,1));v.classList.add('wide');v.under=under}
+function peek(k){const p=PG[k];sheet(`<div class="top"><h2>${T(p.t,1)}</h2></div>${p.pic?`<div style="display:grid;grid-template-columns:7rem 1fr;gap:1rem;align-items:start">${img(p.pic,'')}<p>${T(p.s,1)}</p></div>`:`<p>${T(p.s,1)}</p>`}<div class="btns"><a class="btn" href="#page-${k}" data-a="closego">Read more, ${pgMin(k)} min</a></div>`,T(p.t,1))}
 function editionsSheet(){
-  sheet(`<div class="top"><h2>Which copy are you reading?</h2>${X}</div><p class="note">The translator’s name is on the title page.</p><div class="opts">${Object.keys(ED).map(k=>`<button data-a="ed" data-k="${k}" aria-pressed="${S.ed===k}"><b>${cap(ED[k].by)}${ED[k].y&&k!=='app'?`, ${ED[k].y}`:''}</b><span class="note">${ED[k].t}${ED[k].fr?`. ${ED[k].fr}`:''}</span></button>`).join('')}</div>`,'Choose your edition');
+  sheet(`<div class="top"><h2>Which copy are you reading?</h2></div><p class="note">The translator’s name is on the title page.</p><div class="opts">${Object.keys(ED).map(k=>`<button data-a="ed" data-k="${k}" aria-pressed="${S.ed===k}"><b>${cap(ED[k].by)}${ED[k].y&&k!=='app'?`, ${ED[k].y}`:''}</b><span class="note">${ED[k].t}${ED[k].fr?`. ${ED[k].fr}`:''}</span></button>`).join('')}</div>`,'Choose your edition');
 }
-function chapSheet(){sheet(`<div class="top"><h2>How many chapters are in Part One of your copy?</h2>${X}</div><p>Look at the contents page, or at the last chapter before Part Two. That tells the app how to line your copy up with everyone else’s.</p><div class="btns"><button class="btn go" data-a="chap" data-n="25">25 chapters</button><button class="btn" data-a="chap" data-n="28">28 chapters</button></div>`,'Match your copy')}
-function recapSheet(){const a=due().filter(d=>d<S.day);sheet(`<div class="top"><h2>The short version</h2>${X}</div><ul class="sofar">${a.map(d=>`<li><span>Day ${d}</span><span>${DAY[d]?T(DAY[d].r,1):'This recap isn’t written yet.'}</span></li>`).join('')}</ul><div class="btns"><button class="btn go" data-a="recapdone">Skip ahead to today</button></div><p class="note">The chapters stay open if you want to go back to them.</p>`,'The short version')}
+function chapSheet(){sheet(`<div class="top"><h2>How many chapters are in Part One of your copy?</h2></div><p>Look at the contents page, or at the last chapter before Part Two. That tells the app how to line your copy up with everyone else’s.</p><div class="btns"><button class="btn go" data-a="chap" data-n="25">25 chapters</button><button class="btn" data-a="chap" data-n="28">28 chapters</button></div>`,'Match your copy')}
+function recapSheet(){const a=due().filter(d=>d<S.day);sheet(`<div class="top"><h2>The short version</h2></div><ul class="sofar">${a.map(d=>`<li><span>Day ${d}</span><span>${DAY[d]?T(DAY[d].r,1):'This recap isn’t written yet.'}</span></li>`).join('')}</ul><div class="btns"><button class="btn go" data-a="recapdone">Skip ahead to today</button></div><p class="note">The chapters stay open if you want to go back to them.</p>`,'The short version')}
 let t0=0;const SAMPLE='<p>Pierre was ungainly. Stout, about the average height, broad, with huge red hands; he did not know, as the saying is, how to enter a drawing room and still less how to leave one; that is, how to say something particularly agreeable before going away. Besides this he was absentminded. When he rose to go, he took up instead of his own, the general’s three-cornered hat, and held it, pulling at the plume, till the general asked him to restore it. All his absentmindedness and inability to enter a room and converse in it was, however, redeemed by his kindly, simple, and modest expression.</p>';
 const SW=SAMPLE.replace(/<[^>]+>/g,'').split(/\s+/).length;
-function timeSheet(on){sheet(on?`<div class="top"><h2>Read this, then tap Done</h2>${X}</div><div class="book" style="padding:0;--fs:${S.fs}px">${SAMPLE}</div><div class="btns"><button class="btn go" data-a="timedone">Done</button></div>`:`<div class="top"><h2>Time me</h2>${X}</div><p>You’ll get one paragraph from Day 6. Read it at your normal speed.</p><div class="btns"><button class="btn go" data-a="timego">Start</button></div>`,'Time me')}
-function demoSheet(){sheet(`<div class="top"><h2>Show me</h2>${X}</div><div class="opts">${Object.keys(PRESET).map(k=>`<button data-a="preset" data-k="${k}" aria-pressed="false"><b>${PRESET[k].t}</b><span class="note">${PRESET[k].s}</span></button>`).join('')}<button data-a="wipe"><b>Clear what I typed</b><span class="note">Your posts, letter and thread in this demo.</span></button></div>`,'Demo: choose a day')}
+function timeSheet(on){sheet(on?`<div class="top"><h2>Read this, then tap Done</h2></div><div class="book" style="padding:0;--fs:${S.fs}px">${SAMPLE}</div><div class="btns"><button class="btn go" data-a="timedone">Done</button></div>`:`<div class="top"><h2>Time me</h2></div><p>You’ll get one paragraph from Day 6. Read it at your normal speed.</p><div class="btns"><button class="btn go" data-a="timego">Start</button></div>`,'Time me')}
+function demoSheet(){sheet(`<div class="top"><h2>Show me</h2></div><div class="opts">${Object.keys(PRESET).map(k=>`<button data-a="preset" data-k="${k}" aria-pressed="false"><b>${PRESET[k].t}</b><span class="note">${PRESET[k].s}</span></button>`).join('')}<button data-a="wipe"><b>Clear what I typed</b><span class="note">Your posts, letter and thread in this demo.</span></button></div>`,'Demo: choose a day')}
 
 /* ---------- toast ---------- */
 let tt,ttAt=0;const noToast=()=>{const t=$('.toast');t&&t.remove()};
-function toast(m,undo){noToast();ttAt=Date.now();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<span>${m}</span>`;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.remove();save();render(1)};t.append(b)}document.body.append(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),undo?6500:3000)}
+function toast(m,undo,lab){noToast();ttAt=Date.now();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<span>${m}</span>`;if(undo){const b=document.createElement('button');b.textContent=lab||'Undo';b.onclick=()=>{undo();t.remove();save();render(1)};t.append(b)}document.body.append(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),undo?6500:3000)}
 
 /* ---------- router ---------- */
-const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+/* where you've been: each page remembers how far down you were and which folds were open, so Back and ✕ put you exactly where you were.
+   An open pop-up has its own place in the phone's history, so the phone's own Back closes it. */
+const NK=KEY+'-nav',LEAF=/^(who|page|lecture)-|^(thread|letter|you)$/;
+let NAV={n:0,l:[{h:'today'}]},swap=0,popping=0,tidying=0,land='';
+const hNow=()=>(location.hash||'#today').slice(1),above=h=>/^(who|page|lecture)-/.test(h)?'explore':'today';
+const st=()=>{try{return history.state||{}}catch(e){return{}}},mark=()=>{try{history.replaceState({n:NAV.n},'')}catch(e){}};
+const navKeep=()=>{try{sessionStorage.setItem(NK,JSON.stringify(NAV))}catch(e){}};
+const folds=()=>({o:$$('#app details').map((e,i)=>e.open?i:-1).filter(i=>i>=0),w:$$('#app .works,#app .who').map(e=>e.scrollLeft)});
+const unfold=p=>{const d=$$('#app details');(p.o||[]).forEach(i=>d[i]&&(d[i].open=true));const w=$$('#app .works,#app .who');(p.w||[]).forEach((x,i)=>x&&w[i]&&(w[i].scrollLeft=x))};
+const leaving=()=>{const p=NAV.l[NAV.n];if(p)Object.assign(p,{y:scrollY},folds())};
+function arrive(){
+  const n=st().n,h=hNow();
+  if(n!=null&&NAV.l[n]&&NAV.l[n].h===h)NAV.n=n;
+  else{if(!swap)NAV.l.length=++NAV.n;NAV.l[NAV.n]={h};mark()}
+  swap=0;navKeep();
+}
+function navStart(){
+  try{history.scrollRestoration='manual'}catch(e){}
+  let o=null;try{o=JSON.parse(sessionStorage.getItem(NK)||'null')}catch(e){}
+  const n=st().n;NAV=o&&n!=null&&o.l[n]&&o.l[n].h===hNow()?{n,l:o.l}:{n:0,l:[{h:hNow()}]};if(!st().s)mark();tidy();
+  addEventListener('pagehide',()=>{leaving();navKeep()});
+}
+/* one place in the history for an open pop-up, and none once it's shut. It waits a moment, because shutting one and opening the next can happen in the same breath. */
+function tidy(){clearTimeout(tidying);tidying=setTimeout(()=>{if(popping)return;const open=!!$('.veil'),on=!!st().s;
+  if(open&&!on)try{history.pushState({n:NAV.n,s:1},'')}catch(e){}else if(!open&&on){popping=1;setTimeout(()=>{popping=0},700);history.back()}},0)}
+addEventListener('popstate',()=>{if(popping){popping=0;tidy()}else if($('.veil')&&!st().s)closeSheet()});
+const go=h=>{if(hNow()===h)render();else if(st().s)location.replace('#'+h);else location.hash=h};
+/* back to a page if we came from it, and otherwise put it in this one's place */
+const sameAs=h=>!h||h==='today'||h.startsWith('join-')?'day-'+S.day:h;
+const backTo=h=>{const p=NAV.l[NAV.n-1];if(p&&sameAs(p.h)===sameAs(h))history.back();else{swap=1;location.replace('#'+h)}};
+const toDay=(d,to)=>{land=to||'';const h=d===S.day?'today':'day-'+d;if(hNow()===h)render();else if(/^read-/.test(hNow()))backTo(h);else go(h)};
 let was='';
 function render(keep){
   if(LIVE&&gone){linkView(1);return}
-  const h=(location.hash||'#today').slice(1),y=scrollY,m=h.match(/^(day|read)-(\d+)$/),app=$('#app');closeSheet(1);const pk=$('.pick');pk&&pk.remove();
+  const h=hNow(),y=scrollY,same=keep||was===h,had=was===h?folds():null,m=h.match(/^(day|read)-(\d+)$/),app=$('#app');closeSheet(1);const pk=$('.pick');pk&&pk.remove();
   let v,tab='today',cls='v'+volOf(S.day);
   if(m&&+m[2]>=1&&+m[2]<=N){if(m[1]==='read'){v=readerView(+m[2])}else v=dayView(+m[2],+m[2]===S.day);cls='v'+volOf(+m[2])}
   else if(h==='talk'){v=talkView();tab='talk'}else if(h==='explore'){v=exploreShell();tab='explore'}else if(h==='plan'){v=planView();tab='plan'}
@@ -426,9 +472,12 @@ function render(keep){
   $$('#tabs a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(!LIVE)$('#demonow').textContent=S.day===365?'December 31':`${long(S.day)}${S.preset==='behind'?', behind':''}`;
   if(rd){linkBook($('#book'),+m[2]);onScroll()}
-  if(keep||was===h)scrollTo(0,y);else scrollTo(0,0);was=h;if(LIVE)paint();
+  const p=NAV.l[NAV.n]||{},to=land&&$('#'+land);land='';if(had)unfold(had);
+  if(to){const box=to.tagName==='TEXTAREA';scrollTo(0,Math.max(0,to.getBoundingClientRect().top+scrollY-(box?innerHeight*.3:60)));if(box)to.focus({preventScroll:true})}
+  else if(same)scrollTo(0,y);else if(p.y!=null){unfold(p);scrollTo(0,p.y)}else if(!(rd&&resume(+m[2])))scrollTo(0,0);
+  was=m&&m[1]==='read'&&!rd?'':h;if(LIVE)paint();
 }
-addEventListener('hashchange',()=>{if(Date.now()-ttAt>700)noToast();render()});addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});
+addEventListener('hashchange',()=>{if(Date.now()-ttAt>700)noToast();leaving();arrive();render()});addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll,{passive:true});
 
 const here=w=>{const f=$$('.work',w),x=w.scrollLeft+f[0].offsetLeft;if(w.scrollLeft+w.clientWidth>=w.scrollWidth-4)return f.length-1;let b=0;f.forEach((e,i)=>{if(Math.abs(e.offsetLeft-x)<Math.abs(f[b].offsetLeft-x))b=i});return b};
 document.addEventListener('scroll',e=>{const w=e.target;if(w.classList&&w.classList.contains('works')){const c=$('.count',w.parentElement);if(c)c.textContent=`${here(w)+1} of ${$$('.work',w).length}`}},true);
@@ -442,9 +491,11 @@ function chatter(g,d){
 function post(d,x,gs){const id=newId();S.mine.push({id,d,g:gs,x,t:nowT(),ts:Date.now(),typed:1});const pd=S.done[d];S.done[d]='post';if(!isRead(d))S.read.push(d);return()=>{S.mine=S.mine.filter(m=>m.id!==id);if(!pd)delete S.done[d];else S.done[d]=pd;DRAFT[d]=x}}
 const A={
   person:e=>{const id=e.dataset.id;const inBook=e.closest('#book');personSheet(id,inBook?RD:0)},
-  peek:e=>peek(e.dataset.id),look:e=>look(e.dataset.k,e.dataset.n),walk:e=>{const w=$('.works',e.closest('.walk')),f=$$('.work',w),i=here(w);const t=f[Math.max(0,Math.min(f.length-1,i+ +e.dataset.n))];w.scrollTo({left:t.offsetLeft-f[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},close:()=>closeSheet(),closego:()=>closeSheet(1),
+  peek:e=>peek(e.dataset.id),look:e=>look(e.dataset.k,e.dataset.n),walk:e=>{const w=$('.works',e.closest('.walk')),f=$$('.work',w),i=here(w);const t=f[Math.max(0,Math.min(f.length-1,i+ +e.dataset.n))];w.scrollTo({left:t.offsetLeft-f[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},close:()=>closeSheet(),closego:e=>go(e.getAttribute('href').slice(1)),
+  out1:()=>{if(NAV.n)history.back();else{swap=1;location.replace('#'+above(hNow()))}},
+  out:()=>{let i=NAV.n-1;while(i>=0&&LEAF.test(NAV.l[i].h))i--;if(i>=0)history.go(i-NAV.n);else{swap=1;location.replace('#today')}},
   read:e=>{const d=+e.dataset.d;S.read.push(d);S.recap=S.recap.filter(x=>x!==d);save();render(1);toast('Marked as read',()=>{S.read=S.read.filter(x=>x!==d)})},
-  readdone:e=>{const d=+e.dataset.d;if(!S.read.includes(d))S.read.push(d);save();go(d===S.day?'today':'day-'+d);toast('Marked as read',()=>{S.read=S.read.filter(x=>x!==d)})},
+  readdone:e=>{const d=+e.dataset.d;if(!S.read.includes(d))S.read.push(d);save();unplace(d);toDay(d,'after');toast('Marked as read',()=>{S.read=S.read.filter(x=>x!==d)})},
   unread:e=>{const d=+e.dataset.d;S.read=S.read.filter(x=>x!==d);S.recap=S.recap.filter(x=>x!==d);save();render(1);toast('Marked as not read',()=>S.read.push(d))},
   share:e=>{const g=e.dataset.g;if(g==='me')S.share=['me'];else{let s=S.share.filter(x=>x!=='me');s=s.includes(g)?s.filter(x=>x!==g):s.concat(g);S.share=s.length?GK().filter(x=>s.includes(x)):[g]}save();const y=scrollY;render(1);scrollTo(0,y)},
   post:e=>{const d=+e.dataset.d,x=(DRAFT[d]||'').trim();if(!x)return;const gs=S.share.slice(),u=post(d,x,gs);delete DRAFT[d];if(gs[0]!=='me')S.g=gs[0];save();render(1);toast(gs[0]==='me'?'Saved for you alone':`Posted to ${gs.map(g=>GROUP[g].n).join(' and ')}`,u);if(gs[0]!=='me')gs.forEach((g,i)=>setTimeout(()=>chatter(g,d),i*2600))},
@@ -452,7 +503,7 @@ const A={
   group:e=>{S.g=e.dataset.g;save();render(1)},
   rx:e=>{const k=e.dataset.k,x=e.dataset.e;S.rx[k]===x?delete S.rx[k]:S.rx[k]=x;save();render(1)},
   rxopen:e=>{const k=e.dataset.k,b=e.parentElement;b.innerHTML=RX.map(x=>`<button data-a="rx" data-k="${k}" data-e="${x}">${x}</button>`).join('');$('button',b).focus({preventScroll:true})},
-  edit:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id);sheet(`<div class="top"><h2>Edit your message</h2>${X}</div><label class="vh" for="ed">Your message</label><textarea id="ed">${esc(m.x)}</textarea><div class="btns"><button class="btn go" data-a="editsave" data-id="${m.id}">Save</button></div>`,'Edit your message');$('#ed').focus()},
+  edit:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id);sheet(`<div class="top"><h2>Edit your message</h2></div><label class="vh" for="ed">Your message</label><textarea id="ed">${esc(m.x)}</textarea><div class="btns"><button class="btn go" data-a="editsave" data-id="${m.id}">Save</button></div>`,'Edit your message');$('#ed').focus()},
   editsave:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id),o=m.x,x=$('#ed').value.trim();if(x){m.x=x;m.typed=1}save();render(1);toast('Saved',()=>{m.x=o})},
   del:e=>{const m=S.mine.find(z=>String(z.id)===e.dataset.id);S.mine=S.mine.filter(z=>z!==m);save();render(1);toast(m.g.length>1?'Deleted from every group':'Deleted',()=>S.mine.push(m))},
   goday:e=>{const d=+e.dataset.d;go(d===S.day?'today':'day-'+d)},
@@ -465,20 +516,20 @@ const A={
   timeme:()=>timeSheet(0),timego:()=>{timeSheet(1);t0=performance.now()},timedone:()=>{const m=(performance.now()-t0)/6e4,w=Math.round(SW/m/2)*2;closeSheet(1);if(w>600||w<60){toast('That didn’t look like a normal read. Try again.');return}const o=S.wpm;S.wpm=w;if(LIVE)S.ready=Object.assign({},S.ready,{wpm:1});save();render(1);toast(`Set to ${w} words a minute`,()=>{S.wpm=o})},
   remind:()=>{S.remind=!S.remind;save();render(1)},
   thread:e=>{const o=S.thread;S.thread=e.dataset.t;save();go('thread');render();scrollTo(0,0);toast(`Following ${T(THREAD[S.thread].t,1)}`,()=>{S.thread=o})},
-  addline:e=>{const d=+e.dataset.d;sheet(`<div class="top"><h2>Add to your thread</h2>${X}</div><label class="note" for="ln">Something you noticed on Day ${d}, or a line you liked</label><textarea id="ln"></textarea><div class="btns"><button class="btn go" data-a="linesave" data-d="${d}">Add it</button></div>`,'Add to your thread');$('#ln').focus()},
+  addline:e=>{const d=+e.dataset.d;sheet(`<div class="top"><h2>Add to your thread</h2></div><label class="note" for="ln">Something you noticed on Day ${d}, or a line you liked</label><textarea id="ln"></textarea><div class="btns"><button class="btn go" data-a="linesave" data-d="${d}">Add it</button></div>`,'Add to your thread');$('#ln').focus()},
   linesave:e=>{const x=$('#ln').value.trim(),d=+e.dataset.d;if(!x)return;const l={id:newId(),d,x};S.lines.push(l);save();render(1);toast('Added to your thread',()=>{S.lines=S.lines.filter(z=>z!==l)})},
   seal:()=>{const x=(DRAFT.letter||'').trim();if(!x)return;S.letter={x};DRAFT.letter='';justSealed=true;save();render();toast('Sealed until December 31')},
   unseal:()=>{const l=S.letter;S.letter=null;DRAFT.letter=l?l.x:'';save();go('letter');render()},
   open:e=>{const v=$('.env');v&&v.classList.add('out');setTimeout(()=>{S.opened=true;save();render(1)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:480)},
   size:()=>{const z=[17,19,21,24],i=z.indexOf(S.fs);S.fs=z[(i+1)%z.length];save();$('#book').style.setProperty('--fs',S.fs+'px');onScroll()},
-  back:()=>{go(RD===S.day?'today':'day-'+RD)},
-  fn:e=>{sheet(`<div class="top"><p class="q">${esc(e.dataset.n)}</p>${X}</div>`,'Translation')},
+  back:()=>toDay(RD),
+  fn:e=>{sheet(`<div class="top"><p class="q">${esc(e.dataset.n)}</p></div>`,'Translation')},
   demo:()=>demoSheet(),preset:e=>{preset(e.dataset.k);S.opened=false;save();closeSheet(1);go('today');render();scrollTo(0,0)},
   wipe:()=>{try{localStorage.removeItem(KEY)}catch(e){}const ed=S.ed,ch=S.chap;S=fresh();S.ed=ed;S.chap=ch;for(const k in DRAFT)delete DRAFT[k];preset('day9');closeSheet(1);go('today');render();toast('Cleared')},
-  quote:()=>{const d=RD,x=picked;clearPick();DRAFT[d]=`“${x}” ${DRAFT[d]||''}`;if(S.done[d]){delete S.done[d]}if(!isRead(d))S.read.push(d);save();go(d===S.day?'today':'day-'+d);setTimeout(()=>{const t=$('#ans');if(t){t.scrollIntoView({block:'center'});t.focus()}},60)},
+  quote:()=>{const d=RD,x=picked;clearPick();DRAFT[d]=`“${x}” ${DRAFT[d]||''}`;if(S.done[d]){delete S.done[d]}if(!isRead(d))S.read.push(d);save();toDay(d,'ans')},
   keep:()=>{const l={id:newId(),d:RD,x:`“${picked}”`};S.lines.push(l);save();clearPick();toast(S.thread?'Added to your thread':'Saved. Choose a thread to see it.',()=>{S.lines=S.lines.filter(z=>z!==l)})}
 };
-document.addEventListener('click',e=>{if(e.target.classList.contains('veil')){closeSheet();return}const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM')return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A')e.preventDefault();f(b)}});
+document.addEventListener('click',e=>{if(e.target.classList.contains('veil')){closeSheet();return}const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM')return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.dataset.a==='closego')e.preventDefault();f(b)}});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.a!=='say')return;e.preventDefault();const i=$('input',f),x=i.value.trim(),d=+f.dataset.d;if(!x)return;S.mine.push({id:newId(),d,g:[S.g],x,t:nowT(),ts:Date.now(),typed:1});save();const id=i.id;render(1);const n=$('#'+id);n&&n.focus({preventScroll:true});chatter(S.g,d)});
 // the letter-number sum from Day 185
 const beast=t=>{const s=t.value.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'').split(''),v=c=>{const i='abcdefghiklmnopqrstuvwxyz'.indexOf(c==='j'?'i':c);return i<9?i+1:(i-8)*10},n=s.reduce((a,c)=>a+v(c),0),o=$('#beastout');o.innerHTML=s.length?`${s.map(v).join(' + ')} = <b>${n}</b><br>${n===666?'Oh dear.':n>666?`${n-666} too many. You’re safe.`:`${666-n} short. You’re safe.`}`:''};
@@ -489,6 +540,6 @@ let picked='';const clearPick=()=>{const p=$('.pick');p&&p.remove();const s=getS
 document.addEventListener('selectionchange',()=>{const s=getSelection(),b=$('#book');if(!b)return;const x=s.toString().replace(/\s+/g,' ').trim();if(!x||x.length<4||!b.contains(s.anchorNode)){const p=$('.pick');if(p&&!p.contains(document.activeElement))p.remove();return}
   picked=x.length>280?x.slice(0,277).replace(/\s\S*$/,'')+'…':x;if(!$('.pick')){noToast();const p=document.createElement('div');p.className='pick';p.innerHTML=`<button data-a="quote">Quote in my answer</button><button data-a="keep">Add to my thread</button>`;document.body.append(p);p.addEventListener('pointerdown',e=>e.preventDefault())}});
 /*LIVE*/
-if(LIVE)boot();else{$('#demobtn').dataset.a='demo';render()}
-window.__app={S:()=>S,preset,render,go,linkBook};
+navStart();if(LIVE)boot();else{$('#demobtn').dataset.a='demo';render()}
+window.__app={S:()=>S,preset,render,go,linkBook,nav:()=>NAV};
 })();

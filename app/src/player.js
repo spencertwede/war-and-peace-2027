@@ -35,7 +35,7 @@ au.addEventListener('error',()=>{if(!au.getAttribute('src'))return;if(!AU.d){AU.
   AU.busy=false;AU.err=true;paint()});
 au.addEventListener('ended',()=>{const d=AU.d,f=files(d);if(AU.i<f.length-1){aim(d,AU.i+1,0);au.play().catch(()=>{});return}
   S.aud={d,t:0};AU={d:0,i:0,near:AU.near};au.removeAttribute('src');save();paint();
-  if(!isRead(d))offer(`That was Day ${d}`,'I’ve read it',()=>{S.read.push(d);save();go(d===S.day?'today':'day-'+d);render()})});
+  if(!isRead(d))offer(`That was Day ${d}`,'I’ve read it',()=>{if(!isRead(d))S.read.push(d);save();unplace(d);toDay(d,'after')})});
 function offer(m,t,f){noToast();ttAt=Date.now();const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.innerHTML=`<span>${m}</span>`;const b=document.createElement('button');b.textContent=t;b.onclick=()=>{e.remove();f()};e.append(b);document.body.append(e)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AU.d)remember(au.paused?false:true)});
 
