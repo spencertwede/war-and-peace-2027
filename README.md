@@ -7,7 +7,7 @@ The `main` branch is the live page. This branch is what it's built from.
 1. Clone the text: `git clone --depth 1 https://github.com/standardebooks/leo-tolstoy_war-and-peace_louise-maude_aylmer-maude /home/claude/wp`
 2. Put this branch's folders at `/home/claude/app`, `/home/claude/live` and `/home/claude/img` (the scripts use those paths; pictures are read from `/home/claude/img/out`).
 3. `cd app && npm install && python3 prep.py` makes the calendar and January's text. `python3 site.py` builds the live page into `/home/claude/site`.
-4. `python3 live/test.py` runs the whole club on a stand-in Sheet (43 checks). `python3 live/test_audio.py` tests the player (30 checks). It needs `/tmp/tone.mp3` and `/tmp/short.mp3`, 70 and 9 seconds long (make them with ffmpeg's `sine` source).
+4. `python3 live/test.py` runs the whole club on a stand-in Sheet (43 checks), `test_audio.py` tests the player (40), `nav.py` the ways back (53), and `newmsg.py` new-message marks and unfinished writing (29). They need ffmpeg and fdkaac. `realaudio.py 7` plays every seventh day's real recording in the app, if the recordings are in `/home/claude/ext/rec/m4a`.
 5. `python3 app/quotes.py` checks that every quotation is in the novel word for word. A dozen always show up: titles of articles, and quotations from other books.
 6. `python3 live/month.py 60 90 "" "Bazdeev,Iogel"` opens every page for those days and looks for broken layout, missing pictures and spoilers. The last list is names that mustn't show on the first day. `python3 live/shots.py 90 "day-71=S1,page-club=S2"` takes full-length phone screenshots into `/tmp`.
 7. `tools/push.sh "message"` publishes `/home/claude/site` to `main`. `tools/srcpush.sh "message"` saves this branch. Save often, because the workspace can be wiped between sessions. The scripts in `tools` belong in `/home/claude`.
@@ -50,4 +50,6 @@ The whole year: 364 days, 52 lectures, 262 deep dives, 183 people, 621 pictures,
 
 ## Recordings
 
-Copies live in two repositories. `war-and-peace-2027-audio` has volumes 1 and 2 (January 1 to June 15), and `war-and-peace-2027-audio-2` has volumes 3 and 4 (June 16 on). The page falls back to the Internet Archive for anything missing.
+All 365 are on one site, `war-and-peace-2027-audio-2`, as 28 kbps AAC: `v1/001.m4a` and so on, 809 MB in all. GitHub Pages allows 1 GB. They were made from LibriVox's 64 kbps MP3s (1,803 MB) on December 31, 2026, after a listening test. `tools/recdl.py` fetches the MP3s, `recconv.py` converts them, and `reccheck.py` compares each one with its original.
+
+The player tries that site first. If a file won't load, it tries `war-and-peace-2027-audio`, which still has the MP3s of volumes 1 and 2 (January 1 to June 15), and then the Internet Archive. Nothing else uses `war-and-peace-2027-audio`, so it can be deleted. The MP3s of volumes 3 and 4 are on the `mp3` branch of `war-and-peace-2027-audio-2`.
