@@ -67,6 +67,11 @@ const PIC={
  friedland:{a:'Ernest Meissonier',t:'1807, Friedland',s:'se',l:1,n:'Napoleon’s cavalry two years after the party.'},
  retreat:{a:'Vasily Vereshchagin',t:'On the High Road. Retreat, Flight, about 1890',s:'se',l:1},
  chasseur:{a:'Caspar David Friedrich',t:'The Chasseur in the Forest, 1814',s:'se',n:'A lone French cavalryman, on foot, in the snow.'},
+ godspeed:{a:'Edmund Blair Leighton',t:'God-Speed, 1900',s:'se',n:'She’s tying something on him, to bring him home again.'},
+ mack:{a:'Artist not confirmed',t:'General Karl Mack',s:'td',p:1},
+ homerlark:{a:'Winslow Homer',t:'Song of the Lark, 1876',s:'se'},
+ rica:{a:'Frederick Goodall',t:'Rica, 1894',s:'se'},
+ hawksnest:{a:'Bruno Liljefors',t:'A Hawk’s Nest, 1886',s:'se',l:1},
  fire:{a:'Unknown engraver',t:'The burning of Moscow, from an 1825 book',s:'sg',p:1,l:1},
  estate:{a:'Unknown photographer',t:'Yasnaya Polyana, the Tolstoy estate',s:'td',p:1,l:1}
 };

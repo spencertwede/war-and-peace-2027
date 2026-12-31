@@ -6,7 +6,7 @@ Object.assign(P,{
     al:[['Natalie','in French'],['Cossack','what {akhros} calls her']],ro:'The Rostovs’ younger daughter, thirteen today',
     so:[[11,'She crashes into the drawing room laughing too hard to explain why. “Not pretty but full of life,” says Tolstoy.'],[13,'From behind the flower tubs she watches two people kiss, then goes and gets a kiss of her own.'],[14,'She tells {vera} that she has never loved anyone.'],[19,'On a dare, she shouts down a formal dinner table to ask what’s for dessert.'],[20,'She cries because {sonya} is crying, then dances with {pierre} and is perfectly happy.']],
     ti:[['crostov','father'],['crostova','mother'],['nikolai','brother'],['vera','sister'],['petya','brother'],['sonya','cousin and best friend'],['boris','promised to her in four years']],pg:1},
-  nikolai:{ic:'moustache',ob:'The moustache he is starting to grow',d:11,met:11,ru:'Николай Ильич Ростов',say:'nee-kah-LIE',
+  nikolai:{ic:'moustache',ob:'The mustache he is starting to grow',d:11,met:11,ru:'Николай Ильич Ростов',say:'nee-kah-LIE',
     n:['Nikoláy','Nikolay','Nikolai','Nikolai','Nikolai','Nikolay','Nikolai','Nicholas'],
     f:['Count Nikoláy Ilyích Rostóv','Count Nikolay Rostov','Count Nikolai Ilyich Rostov','Count Nikolai Ilyich Rostov','Count Nikolai Ilyich Rostov','Count Nikolay Ilyitch Rostov','Nikolai Rostov','Count Nicholas Rostóv'],
     al:[['Nikolenka','at home'],['Nikolushka','his mother'],['Kolya','short form']],ro:'The Rostovs’ elder son, leaving the university for the hussars',
@@ -215,7 +215,7 @@ Object.assign(PIC,{
  architect:{a:'Vilhelm Hammershøi',t:'The Architect Thorvald Bindesbøll, 1904',s:'se',l:1,n:'Another architect who isn’t saying much.'},
  barefoot:{a:'Ilya Repin',t:'Leo Tolstoy Barefoot, 1901',s:'se'}
 });
-Object.assign(WALL,{11:['benczur','bers','tanya'],12:['ntolstoy','foucher'],13:['manet','mirror'],14:['ekels'],15:['catherine','vanitas'],16:['bruges','friedland'],17:['safemoney'],18:['francis','bertin'],19:['detaille'],20:['danceco'],21:['vanitas'],22:['hammershoi'],23:['munch'],24:['munch','schjerfbeck'],25:['volkonsky','silhouette','fragonard','estate'],26:['pianowoman','cezanneclock','frederick'],27:['architect','appiani'],28:['schjerfbeck','estate'],29:['falstaff'],30:['kutuzov','neuville'],31:['kutuzov','friedland']});
+Object.assign(WALL,{11:['benczur','bers','tanya'],12:['ntolstoy','foucher'],13:['manet'],14:['ekels'],15:['catherine'],16:['bruges'],17:['safemoney'],18:['francis'],19:['detaille'],20:['danceco'],21:['vanitas'],22:['hammershoi'],23:['munch'],24:['schjerfbeck'],25:['volkonsky','silhouette','fragonard','estate'],26:['pianowoman','cezanneclock','frederick'],27:['architect'],28:['godspeed'],29:['falstaff'],30:['kutuzov','neuville'],31:['mack']});
 Object.assign(FACE,{natasha:[['tanya'],['bers']],nikolai:[['ntolstoy']],sonya:[['foucher','Dark curls and a soft look, a little older than {sonya}.']],vera:[['bers','Elizaveta, the eldest Bers sister, is in this picture. In Tolstoy’s drafts {vera} seems to have been called Liza, like her.']]});
 Object.assign(SHOW,{tanya:['tanya','bers','sofya'],calendar:['bruges'],baldhills:['volkonsky','silhouette','estate'],ulm:['kutuzov','friedland'],'lecture-3':['youngwoman','barefoot'],'lecture-4':['volkonsky','silhouette','ntolstoy','bers','sofya'],'lecture-5':['kutuzov','ironcrown']});
 Object.assign(PG,{
@@ -273,5 +273,5 @@ Object.assign(PIC,{
  first1868:{a:'State Historical Museum, Moscow',t:'Title page of the fourth volume, Moscow, 1868',s:'cm',p:1,n:'The novel came out in six volumes.'}
 });
 FACE.natasha=[['bem'],['tanya'],['bers'],['zadig']];
-WALL[10]=['kremlin','plaque','bertin'];WALL[11]=['benczur','bem','bers','tanya'];WALL[20]=['danceco','bem'];
+WALL[10]=['kremlin','plaque','bertin'];WALL[11]=['benczur','bem','bers','tanya'];FACE.mack=[['mack']];
 SHOW.began=['study','draft9','year1805','first1868','vaults','sofya','officer'];SHOW['lecture-2']=['study','draft9','vaults'];SHOW.tanya=['tanya','bem','bers','sofya'];

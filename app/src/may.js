@@ -340,7 +340,7 @@ LEC.push(
      ['For the time being',`<p>There’s one joke in that chapter that gets less funny as you get older. {pierre} tells himself that he’s only living like this for now. Then he looks round the club, at all the others who’d come in just for now, “with all their teeth and hair,” and had left it without either.</p>`],
      ['“It”',`<p>He can’t stop asking. “What for? Why? What is going on in the world?” It happens several times a day, and then he grabs a book, or a bottle, as fast as he can. He thinks that we’re all doing it. We’re like soldiers under fire, keeping our hands busy so as not to be scared. Some people have cards, some have politics, and some have horses.</p><p>Tolstoy knew about this. When he was about fifty, with <i>War and Peace</i> and <i>Anna Karenina</i> behind him, he found that he couldn’t get past those questions either. He wrote a whole book about it, called <i>A Confession</i>.</p>`],
      ['The rest of them',`<p>Look at who else we met this week. {boris} has given up wanting anything that he can’t count. {marya} had her real life in a drawer, and she’s had to leave it behind at Bald Hills. The old prince has a court full of admirers, and can’t stay awake at dinner. {pierre} drinks too much, and he’s wasting his time, and he’s the only one of them who minds.</p>`]],
-  ask:'What did you mean to be doing by now? Do you mind?',x:['moscowmap','masons']}
+  ask:'What did you mean to be doing by now? Do you mind?',x:['moscowmap','masons'],src:[['Tolstoy, A Confession, chapter 3','https://standardebooks.org/ebooks/leo-tolstoy/a-confession/aylmer-maude/text/chapter-3']]}
 );
 
 /* pictures. AFTER holds the ones that wait until the chapter is read */
