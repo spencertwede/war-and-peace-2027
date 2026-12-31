@@ -50,7 +50,7 @@ Object.assign(PIC,{
  gigoux2:{a:'Jean Gigoux',t:'A Corner of the Painter’s Salon, about 1852',s:'se'},
  monastery:{a:'Caspar David Friedrich',t:'Monastery Graveyard in the Snow, 1819',s:'se',l:1,n:'The painting was lost in 1945. There’s only a photograph.'},
  cheese:{a:'Floris Claesz. van Dijck',t:'Still Life with Cheese, about 1615',s:'se',l:1},
- hatch:{a:'Eastman Johnson',t:'The Hatch Family, 1871',s:'se',l:1,n:'There are fifteen of them. Which one’s the difficult one?'},
+ hatch:{a:'Eastman Johnson',t:'The Hatch Family, 1871',s:'se',l:1,n:'There are three generations of them. Which one’s the difficult one?'},
  randolph:{a:'Colin Campbell Cooper',t:'Randolph Street, Chicago, 1905',s:'se',n:'Thirty-four years earlier it had burned to the ground.'},
  escudier:{a:'John Singer Sargent',t:'Madame Paul Escudier, 1882',s:'se'},
  trompe:{a:'Adriaen van der Spelt and Frans van Mieris',t:'Still Life with a Flower Garland and a Curtain, 1658',s:'se',l:1,n:'You can’t pull it back. The curtain’s painted, too.'},
