@@ -59,27 +59,33 @@ const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 /* ---------- names in every edition ---------- */
 const EI=()=>{const i=EDK.indexOf(S.ed);return i<0?1:i};
-const nameOf=(id,full,ed)=>{const p=P[id],i=ed?EDK.indexOf(ed):EI();return (full?(p.pre||''):'')+(p.n[i]||p.n[2]||p.n[0])};
-const fullOf=id=>{const p=P[id];return (p.f&&(p.f[EI()]||p.f[0]))||nameOf(id,1)};
+/* a baby grows up, and goes by another name; and who people are changes over the year (roles.js) */
+const now=id=>{const p=P[id];return p.grow&&S.day>=p.grow[0]?p.grow[1]:p};
+const roOf=(id,lim)=>{let r=P[id].ro;for(const x of ROLE[id]||[])if(x[0]<=lim)r=x[1];return r};
+const nameOf=(id,full,ed)=>{const p=now(id),i=ed?EDK.indexOf(ed):EI();return (full?(p.pre||''):'')+(p.n[i]||p.n[2]||p.n[0])};
+const fullOf=id=>{const p=now(id);return (p.f&&(p.f[EI()]||p.f[0]))||nameOf(id,1)};
 const btn=(id,txt)=>`<button class="nm" data-a="person" data-id="${id}">${esc(txt)}</button>`;
 const T=(s,flat)=>String(s).replace(/\{(P:|=)?(\w+)(?:@(\w+))?\}/g,(m,k,id,ed)=>{const t=nameOf(id,k==='P:',ed);return flat||k==='='?esc(t):btn(id,t)}).replace(/@(\w+)(?=")/g,(m,k)=>IMG[k]?src(k):m);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
-const LOOK=new Map(),SKIPBARE=new Set(['marya','aunt','oldprince','vicomte','mishka']);
-for(const id in P){const p=P[id],add=t=>{if(t){LOOK.set(t,id);LOOK.set(bare(t),id)}};
+/* two people can share a name (there are two Dunyashas, and a boy and a bear called Mishka): SAME keeps them all, and whoIs picks the one who's in that day's chapter */
+const LOOK=new Map(),SAME=new Map(),put=(t,id)=>{const o=LOOK.get(t);if(o&&o!==id)SAME.set(t,[...new Set([...(SAME.get(t)||[o]),id])]);LOOK.set(t,id)},SKIPBARE=new Set(['marya','aunt','oldprince','vicomte','mishka']);
+for(const id in P){const p=P[id],add=t=>{if(t){put(t,id);put(bare(t),id)}};
   p.n.forEach(n=>{if(!SKIPBARE.has(id)&&n)add(n);if(p.pre&&n)add(p.pre+n)});
-  (p.f||[]).forEach(add);p.al.forEach(a=>{if(/^[A-Z]/.test(a[0])&&!/[ ,]/.test(a[0])&&!['Marie','Masha'].includes(a[0]))add(a[0])});}
-['the little princess','The little princess','little princess'].forEach(t=>LOOK.set(t,'lise'));
-['Bruin','Míshka','Mishka','The bear','the bear','THE BEAR'].forEach(t=>LOOK.set(t,'mishka'));
-['the vicomte','The vicomte','Vicomte','the viscount','Mortemart','le Vicomte de Mortemart'].forEach(t=>LOOK.set(t,'vicomte'));
-['Morio','the abbé','the abbé’s'].forEach(t=>LOOK.set(t,'morio'));['the aunt','The aunt','my aunt','her aunt','old aunt','ma tante'].forEach(t=>LOOK.set(t,'aunt'));
+  (p.f||[]).forEach(add);if(p.grow){p.grow[1].n.forEach(add);p.grow[1].f.forEach(add)}p.al.forEach(a=>{if(/^[A-Z]/.test(a[0])&&!/[ ,]/.test(a[0])&&!['Marie','Masha'].includes(a[0]))add(a[0])});}
+['the little princess','The little princess','little princess'].forEach(t=>put(t,'lise'));
+['Bruin','Míshka','Mishka','The bear','the bear','THE BEAR'].forEach(t=>put(t,'mishka'));
+['the vicomte','The vicomte','Vicomte','the viscount','Mortemart','le Vicomte de Mortemart'].forEach(t=>put(t,'vicomte'));
+['Morio','the abbé','the abbé’s'].forEach(t=>put(t,'morio'));['the aunt','The aunt','my aunt','her aunt','old aunt','ma tante'].forEach(t=>put(t,'aunt'));
 const REAL=new Map(Object.entries({'Duc d’Enghien':'enghien','the duke':'enghien','Duke of Enghien':'enghien','Monsieur Buonaparte':'napoleon','Buonaparte':'napoleon','Buonapartes':'napoleon','Bonaparte':'napoleon','Napoleon':'napoleon','Emperor Alexander':'alexander','Dowager Empress Márya Fëdorovna':'alexander','Empress Márya Fëdorovna':'alexander','Dowager Empress':'alexander','Novosíltsev':'road','Genoa and Lucca':'road','Malta':'road'}));
 const APPX={'young Bolkónski':'andrey','that Bolkónski':'andrey','Liza Meinen':'lise','little Princess Bolkónskaya':'lise','young Princess Bolkónskaya':'lise','Monsieur Pierre':'pierre','Pétrusha':'pierre','Mlle. Schérer':'anna','Annette Schérer':'anna','Annette':'anna','General Koutouzoff':'kutuzov','Princess Drubetskáya':'annamikh','Princess Anna Mikháylovna':'annamikh','Le charmant Hippolyte':'ippolit','Hélène':'elen','Borénka':'boris','Kiríl Vladímirovich':'bezukhov','Count Kiríl Vladímirovich':'bezukhov','Kiríl Vladímirovich Bezúkhov':'bezukhov','Basile':'vasili','the Englishman':'stevens','The Englishman':'stevens','Princess Márya Bolkónskaya':'marya','well-known Prince Bolkónski':'oldprince'};
 const rx=keys=>new RegExp('(^|[^\\p{L}’])('+keys.slice().sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
+const whoIs=(t,d)=>{const c=SAME.get(t);if(!c)return LOOK.get(t);const w=(WHODAY[d]||'').split(' ');return c.find(i=>w.includes(i))||c.filter(i=>P[i].d<=d).pop()||c[0]};
 const RTALK=rx([...LOOK.keys()]);
-const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(LOOK.get(n),n));
+const linkTalk=s=>esc(s).replace(RTALK,(m,pre,n)=>pre+btn(whoIs(n,S.day),n));
 function linkBook(root,d){
-  const map=new Map(LOOK);for(const k in APPX)map.set(k,APPX[k]);
+  const map=new Map(LOOK),cast=(WHODAY[d]||'').split(' ');for(const t of SAME.keys())map.set(t,whoIs(t,d));for(const k in APPX)map.set(k,APPX[k]);
+  for(const [t,id] of [...map])if(P[id]&&P[id].d>d+60&&!cast.includes(id))map.delete(t);  /* a namesake who turns up months later */
   if([4,8].includes(d))map.set('Bolkónski','andrey');if(d===9){map.set('Kurágin','anatole');map.set('Anatole Kurágin','anatole')}
   map.delete('the bear');map.delete('The bear');
   const re=rx([...map.keys(),...REAL.keys()]),seen=new Set(),tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
@@ -228,7 +234,7 @@ function exploreView(){
   const seen=Math.max(top(),0),ids=Object.keys(P).filter(id=>id!=='aunt'),met=ids.filter(id=>P[id].d<=Math.max(seen,1)&&(P[id].d<=seen||S.day>=1&&P[id].d<=seen));
   const pages=Object.keys(PG).filter(k=>PG[k].d<=S.day&&PG[k].k!=='people'||(k==='dolokhovs'&&seen>=9)),lecs=LEC.filter(l=>l.at<=S.day);
   const qs=bare(QS.trim().toLowerCase());
-  const hitP=id=>{const p=P[id];return [...p.n,...(p.f||[]),...p.al.map(a=>a[0]),p.ru].some(x=>x&&bare(x.toLowerCase()).includes(qs)||x&&x.toLowerCase().includes(QS.trim().toLowerCase()))},hitG=k=>bare((T(PG[k].t,1)+' '+T(PG[k].s,1)).toLowerCase()).includes(qs);
+  const hitP=id=>{const p=P[id];return [...now(id).n,...(p.f||[]),...p.al.map(a=>a[0]),p.ru].some(x=>x&&bare(x.toLowerCase()).includes(qs)||x&&x.toLowerCase().includes(QS.trim().toLowerCase()))},hitG=k=>bare((T(PG[k].t,1)+' '+T(PG[k].s,1)).toLowerCase()).includes(qs);
   const pp=qs?met.filter(hitP):met,gg=qs?pages.filter(hitG):pages,ll=qs?lecs.filter(l=>bare((l.t+l.s).toLowerCase()).includes(qs)):lecs;
   const by=k=>gg.filter(x=>PG[x].k===k);
   const fold=(h,a,f)=>{const n=!qs&&a.length>6?4:a.length,z=n<a.length?a.slice().reverse():a;return a.length?`<div class="stack-s"><h2>${h}</h2><div class="rows pair">${z.slice(0,n).map(f).join('')}</div>${n<a.length?`<details class="clan"><summary>All ${a.length}, from the start</summary><div class="rows pair">${a.map(f).join('')}</div></details>`:''}</div>`:''};
@@ -326,13 +332,13 @@ function personView(id){
   const p=P[id];if(!p)return exploreShell();
   const so=p.so.filter(s=>s[0]<=top());
   const forms=namesTable(id);
-  return `<section class="wall v${volOf(S.day)}">${bar('People')}<div class="wrap" style="padding-block:.6rem 1.9rem"><div style="display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1.3rem;align-items:center"><div style="--ibg:var(--wall)">${icon(p.ic)}</div><div class="stack-s"><h1 class="big">${esc(cap(fullOf(id)))}</h1><p>${T(p.ro,1)}</p></div></div>${p.ob?`<p class="tomb">${T(p.ob,1)}</p>`:''}</div>${FACE[id]?wallrow(FACE[id],1)+'<div style="height:1.6rem"></div>':''}</section>`+paper(
+  return `<section class="wall v${volOf(S.day)}">${bar('People')}<div class="wrap" style="padding-block:.6rem 1.9rem"><div style="display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1.3rem;align-items:center"><div style="--ibg:var(--wall)">${icon(p.ic)}</div><div class="stack-s"><h1 class="big">${esc(cap(fullOf(id)))}</h1><p>${T(roOf(id,top()),1)}</p></div></div>${p.ob?`<p class="tomb">${T(p.ob,1)}</p>`:''}</div>${FACE[id]?wallrow(FACE[id],1)+'<div style="height:1.6rem"></div>':''}</section>`+paper(
     `<div class="two"><div class="stack-s"><h2>What you know so far</h2>${so.length?`<ul class="sofar">${so.map(s=>`<li><a class="link" style="padding:.1rem 0" href="#day-${s[0]}">Day ${s[0]}</a><span>${T(s[1])}</span></li>`).join('')}</ul>`:'<p>You haven’t met yet.</p>'}${p.re?`<p style="margin-top:1rem">${p.re}</p>${p.src?`<p class="note">Source: ${p.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p>`:''}`:''}</div><div class="stack-l">${tiesBlock(id)}</div></div>`,
     `<div class="stack-s col"><h2>${p.thing?'In other editions':'The same person, everywhere'}</h2>${p.say?`<p>Say it: ${p.say}</p>`:''}${forms}${p.ru?`<p class="note">In Russian: <span lang="ru">${p.ru}</span></p>`:''}</div>`,
     id==='dolokhov'&&top()>=9?`<div class="col rows">${row('dolokhovs')}</div>`:(p.rows||[]).some(x=>PG[x]&&PG[x].d<=S.day)?`<div class="stack-s col"><h2>Go further</h2><div class="rows">${p.rows.filter(x=>PG[x]&&PG[x].d<=S.day).map(row).join('')}</div></div>`:'',THREAD[id]&&S.thread!==id?`<div class="stack-s col"><h2>Follow ${T('{'+id+'}',1)} all year</h2><button class="btn" data-a="thread" data-t="${id}">Make this my thread</button></div>`:'');
 }
 function namesTable(id){
-  const p=P[id],m=new Map();EDK.forEach((e,i)=>{const n=(p.f&&p.f[i])||null;if(!n)return;const k=n;(m.get(k)||m.set(k,[]).get(k)).push(e)});
+  const p={al:P[id].al,...now(id)},m=new Map();EDK.forEach((e,i)=>{const n=(p.f&&p.f[i])||null;if(!n)return;const k=n;(m.get(k)||m.set(k,[]).get(k)).push(e)});
   if(!m.size)return `<p><b>${esc(nameOf(id,1))}</b> in every edition.</p>`;
   const rows=[...m].map(([n,es])=>`<tr><td>${esc(n)}</td><td>${es.map(e=>ED[e].s+(e===S.ed?' (yours)':'')).join(', ')}</td></tr>`).join('');
   return `<table class="nt">${rows}${p.al.map(a=>`<tr><td>${esc(a[0])}</td><td>${cap(T(a[1],1))}</td></tr>`).join('')}</table>`;
@@ -358,10 +364,10 @@ function closeSheet(q){const v=$('.veil');if(!v)return;v.remove();document.docum
 const X=`<button class="x" data-a="close">Close</button>`;
 function personSheet(id,ctx){
   const p=P[id],lim=ctx?Math.max(top(),ctx-1):top(),so=p.so.filter(s=>s[0]<=lim).slice(-3);
-  const mine=nameOf(id,1),others=[...new Set(EDK.flatMap((e,i)=>p.n[i]?[(p.pre||'')+p.n[i]]:[]))].filter(n=>n!==mine&&bare(n)!==bare(mine));
+  const mine=nameOf(id,1),q=now(id),others=[...new Set(EDK.flatMap((e,i)=>q.n[i]?[(p.pre||'')+q.n[i]]:[]))].filter(n=>n!==mine&&bare(n)!==bare(mine));
   const uniq=[...new Map(others.map(n=>[bare(n),n])).values()];
-  const eds=n=>EDK.filter((e,i)=>p.n[i]&&bare((p.pre||'')+p.n[i])===bare(n)&&!(p.n[i]==='the bear')).map(e=>ED[e].s).join(', ');
-  sheet(`<div class="top"><div class="pcard">${obj(id,p.ic==='frame')}<div class="stack-s"><p class="name">${esc(cap(mine))}</p><p class="note">${T(p.ro,1)}</p></div></div>${X}</div>
+  const eds=n=>EDK.filter((e,i)=>q.n[i]&&bare((p.pre||'')+q.n[i])===bare(n)&&!(q.n[i]==='the bear')).map(e=>ED[e].s).join(', ');
+  sheet(`<div class="top"><div class="pcard">${obj(id,p.ic==='frame')}<div class="stack-s"><p class="name">${esc(cap(mine))}</p><p class="note">${T(roOf(id,lim),1)}</p></div></div>${X}</div>
     ${so.length?`<ul class="sofar">${so.map(s=>`<li><span>Day ${s[0]}</span><span>${T(s[1],1)}</span></li>`).join('')}</ul>`:`<p>${ctx&&p.d>=ctx?'You’re meeting now.':'You haven’t met yet.'}</p>`}
     ${FACE[id]?`<div class="strip">${FACE[id].map(f=>`<button data-a="look" data-k="${f[0]}"${f[1]?` data-n="${esc(f[1])}"`:''} aria-label="${esc(T(PIC[f[0]].t,1))}"><img src="${src(f[0])}" alt=""></button>`).join('')}</div>`:''}
     ${uniq.length||p.al.length?`<div class="stack-s"><h3>Also called</h3><ul class="alias">${uniq.map(n=>`<li><b>${esc(cap(n))}</b><span>${eds(n)}</span></li>`).join('')}${p.al.map(a=>`<li><b>${esc(a[0])}</b><span>${cap(T(a[1],1))}</span></li>`).join('')}</ul></div>`:''}
