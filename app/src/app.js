@@ -55,7 +55,7 @@ const mins=d=>Math.max(1,Math.round(words(d)/S.wpm));
 const sumMin=a=>Math.max(1,Math.round(a.reduce((t,d)=>t+words(d),0)/S.wpm));
 const hm=m=>m<60?`${m} minute${m===1?'':'s'}`:`${Math.floor(m/60)} hour${m>=120?'s':''}${m%60?` ${m%60} min`:''}`;
 const due=()=>{const a=[];for(let d=1;d<=Math.min(S.day,N);d++)if(!isRead(d))a.push(d);return a};
-const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`,andList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 
 /* ---------- names in every edition ---------- */
 const EI=()=>{const i=EDK.indexOf(S.ed);return i<0?1:i};
@@ -208,7 +208,7 @@ function keepDraft(){try{localStorage.setItem(KEY+'-draft',JSON.stringify(DRAFT)
 function ask(d){
   const q=d>N?LASTQ:DAY[d]&&DAY[d].q,dr=DRAFT[d]||'';
   const n=g=>theirs(g,d).length;
-  const label=S.share[0]==='me'?'Keep it to yourself':`Post to ${S.share.map(g=>GROUP[g].n).join(' and ')}`;
+  const label=S.share[0]==='me'?'Keep it to yourself':`Post to ${andList(S.share.map(g=>GROUP[g].n))}`;
   const say=GK().filter(n).map((g,i)=>`${i?n(g):plural(n(g),'message')} in ${GROUP[g].n}`).join(', ');
   return `<div class="stack"><p class="q">${q?T(q):'The question for this day isn’t written yet. What did you think?'}</p>
     <label class="vh" for="ans">Your answer</label><textarea id="ans" data-d="${d}" placeholder="A sentence is plenty.">${esc(dr)}</textarea>
@@ -333,7 +333,7 @@ function threadView(){
   const notes=Object.keys(cur.n).map(Number).filter(d=>d<=seen),own=S.lines.slice().sort((a,b)=>a.d-b.d),days=[...new Set(notes.concat(own.map(l=>l.d)))].sort((a,b)=>a-b);
   const nexti=CHECK.findIndex((c,i)=>Date.UTC(2027,i+1,0)>=dt(Math.min(S.day,365)).getTime()),ci=nexti<0?CHECK.length-1:nexti,past=CHECK.map((c,i)=>[c.slice(0,3),i<ci&&S.checks[i]]).filter(z=>z[1]);
   return head+paper(`<div class="stack-s col"><h2>So far</h2>${days.length?daysList(days,d=>d,d=>`<li><a href="#day-${d}" class="link" style="padding:.1rem 0">Day ${d}</a><span>${notes.includes(d)?T(cur.n[d]):''}${own.filter(l=>l.d===d).map(l=>`<span class="quote" style="display:block;margin-top:.35rem">${linkTalk(l.x)}</span>`).join('')}</span></li>`):'<p>Your first note turns up when you’ve read a chapter it appears in.</p>'}<button class="btn" data-a="addline" data-d="${Math.min(Math.max(seen,1),S.day)}">Add a line of your own</button></div>`,
-    `<div class="stack col"><h2>Check-in, ${CHECK[ci]}</h2><p>${ci>10?'Look back over the year. What changed, them or you?':'Look back over the month. What do you see in this thread now that you didn’t on the first day?'}</p><label class="vh" for="chk">Your check-in</label><textarea id="chk" data-i="${ci}" placeholder="You can start early and come back.">${esc(S.checks[ci]||'')}</textarea>${who.length?`<p class="note">${who.join(' and ')} ${who.length>1?'are':'is'} following this one too.</p>`:''}${pastChecks(past)}</div>`,list);
+    `<div class="stack col"><h2>Check-in, ${CHECK[ci]}</h2><p>${ci>10?'Look back over the year. What changed, them or you?':'Look back over the month. What do you see in this thread now that you didn’t on the first day?'}</p><label class="vh" for="chk">Your check-in</label><textarea id="chk" data-i="${ci}" placeholder="You can start early and come back.">${esc(S.checks[ci]||'')}</textarea>${who.length?`<p class="note">${andList(who)} ${who.length>1?'are':'is'} following this one too.</p>`:''}${pastChecks(past)}</div>`,list);
 }
 const seal=`<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3c9 0 14 6 22 9s16 5 19 14-1 16 2 25 5 17-2 25-15 7-22 14-12 9-21 8-14-7-23-9S9 83 7 74s2-15-1-24S4 32 11 25s15-7 22-13S41 3 50 3z" fill="#8c1e2e"/><circle cx="50" cy="50" r="31" fill="none" stroke="#5f121e" stroke-width="3"/><text x="50" y="63" text-anchor="middle" font-family="Commissioner,sans-serif" font-weight="700" font-size="36" fill="#5f121e">27</text></svg>`;
 const envelope=(cls,to)=>`<div class="desk"><div class="env ${cls}"><svg viewBox="0 0 162 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 81 58 162 0" fill="none" stroke="#c9c9c2" stroke-width="1"/><path d="M0 100 62 44M162 100 100 44" fill="none" stroke="#dcdcd5" stroke-width="1"/></svg>${seal}<span class="to">${to}</span></div></div>`;
@@ -348,7 +348,7 @@ function letterView(){
 const LASTQ='Which of them would you like to have at dinner tonight?';
 function lastDay(){
   const L=S.letter,txt=L?L.x:SAMPLE_LETTER,mine=S.mine.slice().sort((a,b)=>a.d-b.d||(LIVE?a.ts-b.ts:a.id-b.id)),left=due().length;
-  const list=(a,f)=>`<ul class="sofar">${a.map(f).join('')}</ul>`,said=m=>`<li><span>Day ${m.d}</span><span>${linkTalk(m.x)}<br><span class="note">${m.g[0]==='me'?'Private note':m.g.filter(g=>GROUP[g]).map(g=>GROUP[g].n).join(' and ')}</span></span></li>`;
+  const list=(a,f)=>`<ul class="sofar">${a.map(f).join('')}</ul>`,said=m=>`<li><span>Day ${m.d}</span><span>${linkTalk(m.x)}<br><span class="note">${m.g[0]==='me'?'Private note':andList(m.g.filter(g=>GROUP[g]).map(g=>GROUP[g].n))}</span></span></li>`;
   const month=m=>fmt(Math.min(m.d,365),{month:'long'}),wrote=!mine.length?'<p>You kept it all to yourself. That’s allowed.</p>':mine.length<16?list(mine,said):`<div>${[...new Set(mine.map(month))].map(n=>[n,mine.filter(m=>month(m)===n)]).map(([n,a])=>`<details class="clan"><summary>${n} <span>${a.length}</span></summary>${list(a,said)}</details>`).join('')}</div>`;
   const kept=S.lines.slice().sort((a,b)=>a.d-b.d),checks=CHECK.map((c,i)=>[c.slice(0,3),i<11&&S.checks[i]]).filter(z=>z[1]);
   return `<section class="wall v5">${bar(long(365))}<div class="hero2">${wallrow(['wanderer'],1)}<div class="wrap head"><div class="num w3">365</div><div class="txt"><h1>${left?'The last day of the year':'You read War and Peace'}</h1><p class="sub">No chapter today.</p></div></div></div></section>`+paper(
@@ -524,7 +524,7 @@ const A={
   readdone:e=>{const d=+e.dataset.d;if(!S.read.includes(d))S.read.push(d);save();unplace(d);toDay(d,'after');toast('Marked as read',()=>{S.read=S.read.filter(x=>x!==d)})},
   unread:e=>{const d=+e.dataset.d;S.read=S.read.filter(x=>x!==d);S.recap=S.recap.filter(x=>x!==d);save();render(1);toast('Marked as not read',()=>S.read.push(d))},
   share:e=>{const g=e.dataset.g;if(g==='me')S.share=['me'];else{let s=S.share.filter(x=>x!=='me');s=s.includes(g)?s.filter(x=>x!==g):s.concat(g);S.share=s.length?GK().filter(x=>s.includes(x)):[g]}save();const y=scrollY;render(1);scrollTo(0,y)},
-  post:e=>{const d=+e.dataset.d,x=(DRAFT[d]||'').trim();if(!x)return;const gs=S.share.slice(),u=post(d,x,gs);delete DRAFT[d];if(gs[0]!=='me')S.g=gs[0];save();render(1);toast(gs[0]==='me'?'Saved for you alone':`Posted to ${gs.map(g=>GROUP[g].n).join(' and ')}`,u);if(gs[0]!=='me')gs.forEach((g,i)=>setTimeout(()=>chatter(g,d),i*2600))},
+  post:e=>{const d=+e.dataset.d,x=(DRAFT[d]||'').trim();if(!x)return;const gs=S.share.slice(),u=post(d,x,gs);delete DRAFT[d];if(gs[0]!=='me')S.g=gs[0];save();render(1);toast(gs[0]==='me'?'Saved for you alone':`Posted to ${andList(gs.map(g=>GROUP[g].n))}`,u);if(gs[0]!=='me')gs.forEach((g,i)=>setTimeout(()=>chatter(g,d),i*2600))},
   skip:e=>{const d=+e.dataset.d;S.done[d]='skip';save();render(1);toast('Skipped today’s question',()=>{delete S.done[d]})},
   group:e=>{S.g=e.dataset.g;save();render(1)},
   rx:e=>{const k=e.dataset.k,x=e.dataset.e;S.rx[k]===x?delete S.rx[k]:S.rx[k]=x;save();render(1)},
