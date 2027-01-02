@@ -45,6 +45,7 @@ open(O+'index.html','w',encoding='utf8').write(f'''<!doctype html>
 <link rel="stylesheet" href="style.css?{v('style.css')}">
 </head>
 <body>
+<div class="edge" aria-hidden="true"></div>
 <nav class="tabs" id="tabs" aria-label="Main" hidden><ul><li><a href="#today">Today</a></li><li><a href="#talk">Talk</a></li><li><a href="#explore">Explore</a></li><li><a href="#plan">Plan</a></li></ul></nav>
 <main id="app"></main>
 <noscript><p style="padding:2rem">This page needs JavaScript.</p></noscript>
