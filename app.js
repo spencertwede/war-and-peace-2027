@@ -194,7 +194,9 @@ function bubble(m,g,d,nw){
   const other=m.mine&&m.g.length>1?` Also in ${m.g.filter(z=>z!==g&&GROUP[z]).map(z=>GROUP[z].n).join(', ')}`:'';
   return `<div class="msg${m.mine?' mine':''}"${LIVE&&m.key&&isNew(S.posts[m.key.slice(1)])?` data-n="${m.key.slice(1)}"`:''}>${m.mine?'':av(m.w)}<div><p class="by">${m.mine?'You':WHO[m.w].n}<span>${m.t}${other}</span>${nw?'<b class="nw">New</b>':''}</p><div class="bub">${linkTalk(m.x)}</div><div class="rx">${r.map(z=>`<button class="${my===z[0]?'on':''}" data-a="rx" data-k="${key}" data-e="${z[0]}" aria-label="${z[0]} ${z[1]}">${z[0]} ${z[1]}</button>`).join('')}${m.mine?`<button data-a="edit" data-id="${m.id}">Edit</button><button data-a="del" data-id="${m.id}">Delete</button>`:`<button data-a="rxopen" data-k="${key}" aria-label="React to ${WHO[m.w].n}">React</button>`}</div></div></div>`;
 }
-const seg=(d)=>GK().length<2?'':`<div class="seg" role="tablist" aria-label="Group">${Object.keys(GROUP).map(g=>`<button role="tab" aria-selected="${S.g===g}" data-a="group" data-g="${g}">${GROUP[g].n}${d?` ${msgs(g,d).length||''}`:g!==S.g&&news(g).length?DOT:''}</button>`).join('')}</div>`;
+/* on a day, each group says how many messages it has, in words on a line of its own: "Family 2" reads like a group called Family 2 */
+const count=n=>n?plural(n,'message'):'None yet';
+const seg=(d)=>GK().length<2?'':`<div class="seg${d?' told':''}" role="tablist" aria-label="Group">${Object.keys(GROUP).map(g=>`<button role="tab" aria-selected="${S.g===g}" data-a="group" data-g="${g}">${GROUP[g].n}${d?` <small>${count(msgs(g,d).length)}</small>`:g!==S.g&&news(g).length?DOT:''}</button>`).join('')}</div>`;
 function convo(d){
   const g=S.g,a=msgs(g,d),notes=S.mine.filter(m=>m.d===d&&m.g[0]==='me');
   return `<div class="stack-l" id="conv"><div class="stack"><div class="btns" style="justify-content:space-between"><h2>Conversation</h2>${seg(d)}</div>
